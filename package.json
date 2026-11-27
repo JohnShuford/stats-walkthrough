@@ -1,0 +1,20 @@
+{
+  "name": "stats-walkthrough",
+  "version": "1.0.0",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "render": "quarto render",
+    "test": "playwright test",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "author": "John Shuford",
+  "license": "MIT",
+  "description": "An interactive walk-through of introductory statistical methods",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  },
+  "private": true
+}

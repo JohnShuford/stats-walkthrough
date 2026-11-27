@@ -1,0 +1,10 @@
+_site/
+.quarto/
+node_modules/
+test-results/
+playwright-report/
+.DS_Store
+.superpowers/
+
+/.quarto/
+**/*.quarto_ipynb
