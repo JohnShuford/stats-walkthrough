@@ -1,5 +1,7 @@
 # Statistics, Walked Through
 
+**Live site:** <https://johnshuford.github.io/stats-walkthrough/>
+
 An interactive walk-through of introductory statistical methods. Edit a dataset and watch the mean, variance, and box plot recompute; drag λ, n, or p and watch a distribution reshape; pick a sampling method and watch who gets selected. Every page has a clean surface, with the math, worked steps, and derivations one click deeper.
 
 ## Who it's for
@@ -8,7 +10,7 @@ People who work with data every day but never studied statistics formally, and a
 
 ## Viewing locally
 
-The easiest way is the live site (link above). To view a downloaded copy, serve the built `_site` folder with any local web server, for example:
+The easiest way is the [live site](https://johnshuford.github.io/stats-walkthrough/). To view a downloaded copy, serve the built `_site` folder with any local web server, for example:
 
 ```bash
 python3 -m http.server --directory _site
