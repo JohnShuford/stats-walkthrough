@@ -1,2 +1,36 @@
 project:
   type: website
+  render:
+    - index.qmd
+    - about.qmd
+    - appendix.qmd
+    - units/*.qmd
+
+website:
+  title: "Statistics, Walked Through"
+  search:
+    location: sidebar
+    type: overlay
+    keyboard-shortcut: ["k"]
+  sidebar:
+    style: docked
+    collapse-level: 1
+    contents:
+      - units/01-eda.qmd
+      - units/02-probability.qmd
+      - units/03-random-variables.qmd
+      - units/04-expectation-normal.qmd
+      - units/05-sampling-clt-ci.qmd
+      - units/06-more-intervals.qmd
+      - units/07-hypothesis-testing.qmd
+      - appendix.qmd
+  page-footer:
+    center: "Built by John Shuford (Delta) & Opie · Grounded in STAT 4000/5000, CU Boulder, Fall 2026 · Not an official university resource."
+    right:
+      - text: About
+        href: about.qmd
+
+format:
+  html:
+    theme: [default, assets/theme.scss]
+    toc: true

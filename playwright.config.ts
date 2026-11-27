@@ -7,7 +7,7 @@ export default defineConfig({
   reporter: 'line',
   projects: [
     { name: 'http', use: { baseURL: 'http://localhost:4321', browserName: 'chromium' } },
-    { name: 'file', use: { browserName: 'chromium' } },
+    { name: 'file', testMatch: /offline\.spec\.ts/, use: { browserName: 'chromium' } },
   ],
   webServer: {
     command: 'python3 -m http.server 4321 --directory _site',

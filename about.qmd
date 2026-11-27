@@ -1,0 +1,11 @@
+---
+title: "About"
+---
+
+**Built by John Shuford (Delta) & Opie.**
+
+The material on this site is grounded in STAT 4000/5000, Statistical Methods and Applications I, at CU Boulder (Fall 2026). Every example, dataset, and scenario here is original.
+
+This is a personal project, not an official university resource, and it is not affiliated with or endorsed by CU Boulder.
+
+Content is licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code is licensed MIT. Source: [github.com/JohnShuford/stats-walkthrough](https://github.com/JohnShuford/stats-walkthrough).

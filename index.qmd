@@ -1,1 +1,7 @@
-# Statistics, Walked Through
+---
+title: "Statistics, Walked Through"
+---
+
+An interactive walk-through of introductory statistical methods. Edit a dataset and watch the summary statistics recompute, drag a parameter and watch a distribution reshape, and open any step to see the math underneath.
+
+Pick a unit from the sidebar to start. The site is being built one unit at a time.
