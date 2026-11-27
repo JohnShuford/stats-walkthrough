@@ -14,7 +14,12 @@
   "license": "MIT",
   "description": "An interactive walk-through of introductory statistical methods",
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@observablehq/inputs": "^0.12.0",
+    "@observablehq/plot": "^0.6.19",
+    "@playwright/test": "^1.65.1",
+    "d3": "^7.9.2",
+    "htl": "^0.3.1",
+    "katex": "^0.19.1"
   },
   "private": true
 }

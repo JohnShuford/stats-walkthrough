@@ -167,6 +167,7 @@ The Notion crib sheet, converted to Quarto Markdown (math is already LaTeX), as 
 1. **Offline/`file://` behavior of OJS.** Check before building more than one widget: build a single page with one slider and one vendored Plot chart, open it from `file://` with the network off. Result decides whether the README needs the local-server line.
 2. **Live math consistency.** All numbers shown in worked steps come from the same computed values that drive the charts, never retyped.
 3. **Quartile definitions** differ across R, Python (NumPy default), and SQL (`PERCENTILE_CONT`); snippets must produce the numbers shown or say why they differ.
+   - **Result (2026-11-27):** with the network blocked, everything works over a local server (slider, chart, live KaTeX, keyboard, zero external requests). From `file://`, Chrome blocks Quarto's module scripts (`quarto.js`, the OJS runtime), and `embed-resources` doesn't help (the embedded OJS runtime fails to start). The README documents `python3 -m http.server --directory _site`, and interactive pages show a notice with that command when opened from disk.
 4. **Scope creep.** Seven units of custom widgets is a lot. Build order: shell + shared components + Unit 1 + Appendix first, ship that, then one unit at a time.
 
 ## Decided by Delta

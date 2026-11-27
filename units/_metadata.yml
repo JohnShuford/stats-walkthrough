@@ -1,0 +1,6 @@
+# Pages one folder below the site root: point KaTeX at the vendored copy.
+format:
+  html:
+    html-math-method:
+      method: katex
+      url: "../assets/vendor/katex/"

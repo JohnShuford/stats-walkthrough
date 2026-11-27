@@ -1,0 +1,62 @@
+---
+title: "Smoke test: offline interactivity"
+search: false
+---
+
+::: {#local-server-hint .callout-warning}
+If this page looks empty, run `python3 -m http.server` in the `_site` folder and open <http://localhost:8000>.
+:::
+
+This page exists to prove the site's interactive pieces work with no network. Inline math such as $E[X] = \lambda$ is rendered by the vendored KaTeX.
+
+```{ojs}
+//| echo: false
+// Shadow the OJS standard library's CDN-loading builtins with the vendored globals.
+d3 = window.d3
+Plot = window.Plot
+Inputs = window.Inputs
+katex = window.katex
+```
+
+```{ojs}
+//| echo: false
+// OJS is running, so the "run a local server" hint is not needed.
+hintHidden = {
+  document.getElementById("local-server-hint").hidden = true;
+  return true;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof lambda = Inputs.range([0.5, 20], {step: 0.5, value: 4, label: "λ"})
+```
+
+```{ojs}
+//| echo: false
+pmf = {
+  // Poisson(λ) probabilities for k = 0..30, built up recursively: P(k) = P(k-1) · λ / k
+  const rows = [{k: 0, p: Math.exp(-lambda)}];
+  for (let k = 1; k <= 30; k++) rows.push({k, p: rows[k - 1].p * lambda / k});
+  return rows;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div id="smoke-chart">${Plot.plot({
+  height: 240,
+  x: {label: "k"},
+  y: {label: "P(X = k)", grid: true},
+  marks: [Plot.barY(pmf, {x: "k", y: "p"}), Plot.ruleY([0])]
+})}</div>`
+```
+
+```{ojs}
+//| echo: false
+{
+  const math = html`<span></span>`;
+  katex.render(`E[X] = \\lambda = ${lambda}`, math);
+  return html`<p>${math} <span id="smoke-mean" class="visually-hidden">${lambda}</span></p>`;
+}
+```

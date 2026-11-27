@@ -8,7 +8,15 @@ People who work with data every day but never studied statistics formally, and a
 
 ## Viewing locally
 
-TODO(Task 3)
+The easiest way is the live site (link above). To view a downloaded copy, serve the built `_site` folder with any local web server, for example:
+
+```bash
+python3 -m http.server --directory _site
+```
+
+then open <http://localhost:8000>. Everything works offline: all libraries and fonts ship inside the repo, nothing is fetched from the internet.
+
+Double-clicking an HTML file (a `file://` address) is not enough: Chrome blocks the scripts that power the interactive pieces, search, and navigation when pages are opened straight from disk. Pages that rely on them show a short notice with the command above.
 
 ## Building
 

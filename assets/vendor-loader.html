@@ -1,0 +1,16 @@
+<!-- Loads vendored JS libraries as globals (window.d3, Plot, htl, Inputs) from assets/vendor/.
+     Paths use Quarto's per-page root offset so pages in subfolders resolve correctly.
+     `define` is hidden while they load so their UMD wrappers set globals instead of
+     registering with the page's AMD loader. Order matters: d3 before Plot, htl before Inputs. -->
+<script>
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var root = (meta && meta.getAttribute('content')) || './';
+  var files = ['d3.min.js', 'plot.umd.min.js', 'htl.min.js', 'inputs.min.js'];
+  document.write('<script>window.__swDefine = window.define; window.define = undefined;<\/script>');
+  files.forEach(function (f) {
+    document.write('<script src="' + root + 'assets/vendor/' + f + '"><\/script>');
+  });
+  document.write('<script>window.define = window.__swDefine; delete window.__swDefine;<\/script>');
+})();
+</script>
