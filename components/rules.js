@@ -10,6 +10,15 @@ const num = (x) => x.toLocaleString('en-US');
 const f = (n, d) => `${n}/${d}`;
 const NO_SQL = '-- SQL is not a good fit for probability rules; use R or Python.';
 
+/** R and Python that check De Morgan's law on the actual sample space and events (outcomes quoted as strings). */
+export function demorganSnippets(S, A, B) {
+  const q = (xs) => xs.map((x) => `"${x}"`).join(', ');
+  return {
+    R: `S <- c(${q(S)})\nA <- c(${q(A)})\nB <- c(${q(B)})\nsetequal(setdiff(S, union(A, B)), intersect(setdiff(S, A), setdiff(S, B)))`,
+    Python: `S = {${q(S)}}\nA = {${q(A)}}\nB = {${q(B)}}\nprint(S - (A | B) == (S - A) & (S - B))`,
+  };
+}
+
 export const PROBABILITY_RULES = ['complement', 'union', 'conditional', 'multiplication', 'demorgan', 'total', 'bayes'];
 export const COUNTING_RULES = ['multiplication_principle', 'permutations', 'combinations', 'replacement'];
 
@@ -76,7 +85,7 @@ export function probabilityPanel(id, s, labels, T, nNode, n) {
   } else if (id === 'demorgan') {
     parts.push(worked(String.raw`|(A \cup B)'| = |A' \cap B'| = ${s.atoms.d.length} \qquad |(A \cap B)'| = |A' \cup B'| = ${s.atoms.a.length + s.atoms.c.length + s.atoms.d.length}`),
       h('div', { class: 'sw-mini-pair' }, miniVenn(s, { shade: ['d'] }), miniVenn(s, { shade: ['a', 'c', 'd'] })), h('p', { class: 'sw-note' }, T('rules.demorgan.pictures')));
-    code = { R: `S <- 1:6; A <- c(${(labels.Akeys ?? []).join(', ')}); B <- c(${(labels.Bkeys ?? []).join(', ')})\nsetequal(setdiff(S, union(A, B)), intersect(setdiff(S, A), setdiff(S, B)))`, Python: `S = set(range(1, 7)); A = {${(labels.Akeys ?? []).join(', ')}}; B = {${(labels.Bkeys ?? []).join(', ')}}\nprint(S - (A | B) == (S - A) & (S - B))`, SQL: NO_SQL };
+    code = { ...demorganSnippets(labels.S ?? [], labels.Akeys ?? [], labels.Bkeys ?? []), SQL: NO_SQL };
   } else if (id === 'total' || id === 'bayes') {
     const terms = Array.from({ length: n }, (_, i) => String.raw`P(H \mid C_${i + 1})\,P(C_${i + 1})`).join(' + ');
     const src = id === 'total' ? String.raw`P(H) = ${terms}` : String.raw`P(C_1 \mid H) = \frac{P(H \mid C_1)\,P(C_1)}{${terms}}`;

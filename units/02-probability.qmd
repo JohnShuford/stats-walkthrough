@@ -116,7 +116,7 @@ rulesVisible = {
 //| output: false
 probPanel = {
   const label = (ev) => (ev.id === "custom" ? `{${ev.keys.join(", ")}}` : T(`events.${ev.id}`));
-  viewof probRule.setPanel(SW.probabilityPanel(probRule, summary, {A: label(table.A), B: label(table.B), Akeys: table.A.keys, Bkeys: table.B.keys}, T, viewof nCoins, nCoins));
+  viewof probRule.setPanel(SW.probabilityPanel(probRule, summary, {A: label(table.A), B: label(table.B), Akeys: table.A.keys, Bkeys: table.B.keys, S: SW.GAMES[table.game].outcomes}, T, viewof nCoins, nCoins));
   return probRule;
 }
 ```
