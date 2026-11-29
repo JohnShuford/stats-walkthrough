@@ -1,0 +1,37 @@
+/* Styles for the shared interactive components. Colors come only from theme variables (assets/theme.scss). */
+.sw-editor label { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-weight: 600; margin: 0; }
+.sw-editor input { flex: 1 1 18rem; max-width: 30rem; font: inherit; font-weight: 400; padding: .35rem .55rem; border: 1px solid var(--sw-rule); border-radius: 4px; background: var(--sw-card); color: var(--sw-ink); font-variant-numeric: tabular-nums; }
+.sw-editor input:focus { outline: 3px solid var(--sw-hl-idea); outline-offset: 1px; border-color: var(--sw-ink); }
+.sw-status { font-size: .9rem; color: var(--sw-pencil); margin: .35rem 0 1rem; }
+.sw-status.sw-warn { color: var(--sw-ink); border-left: 3px solid var(--sw-hl-trap); padding-left: .5rem; }
+.sw-strip { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0 .5rem; }
+.sw-tile { background: var(--sw-card); border: 1px solid var(--sw-rule); border-radius: 6px; padding: .55rem 1rem; min-width: 9rem; }
+.sw-tile .sw-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sw-faint); }
+.sw-tile .sw-value { font-size: 1.75rem; font-weight: 700; color: var(--sw-accent); font-variant-numeric: tabular-nums; }
+.sw-card { display: grid; grid-template-columns: 12rem minmax(0, 1fr); background: var(--sw-card); border: 1px solid var(--sw-rule); border-radius: 8px; overflow: hidden; margin: 1rem 0; }
+.sw-tabs { background: var(--sw-wash); border-right: 1px solid var(--sw-rule); padding: .5rem 0; display: flex; flex-direction: column; }
+.sw-tabs label { display: block; padding: .6rem 1rem; margin: 0; cursor: pointer; font-weight: 500; position: relative; }
+.sw-tabs input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.sw-tabs label:has(input:checked) { background: var(--sw-accent); color: var(--sw-card); }
+.sw-tabs label:has(input:focus-visible) { outline: 3px solid var(--sw-hl-idea); outline-offset: -3px; }
+.sw-panel { padding: 1rem 1.25rem; min-width: 0; }
+.sw-panel h3 { margin-top: 0; border: 0; }
+.sw-result { font-size: 1.4rem; margin: .5rem 0 1rem; color: var(--sw-accent); }
+.sw-panel details { border-top: 1px solid var(--sw-rule); padding: .5rem 0; }
+.sw-panel summary { cursor: pointer; font-weight: 600; color: var(--sw-accent); }
+.sw-panel .katex-display, .sw-panel .sw-scroll { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; max-width: 100%; }
+.sw-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; }
+.sw-chip { border: 1px solid var(--sw-rule); background: var(--sw-card); border-radius: 4px; padding: .1rem .45rem; font-variant-numeric: tabular-nums; }
+.sw-chip.sw-mid { background: var(--sw-hl-idea); border: 1.5px solid var(--sw-ink); font-weight: 700; }
+.sw-devtable { font-variant-numeric: tabular-nums; border-collapse: collapse; margin: .5rem 0; }
+.sw-devtable th, .sw-devtable td { padding: .15rem .7rem; text-align: right; border-bottom: 1px solid var(--sw-rule); }
+.sw-code { border: 1px solid var(--sw-rule); border-radius: 6px; margin-top: .75rem; background: var(--sw-card); }
+.sw-code-bar { display: flex; align-items: center; border-bottom: 1px solid var(--sw-rule); background: var(--sw-wash); }
+.sw-code-bar button, .sw-code-bar button:focus, .sw-code-bar button:active { color: var(--sw-ink); border: 0; background: none; padding: .4rem .8rem; cursor: pointer; font: inherit; font-size: .85rem; }
+.sw-code-bar button[aria-selected=true] { font-weight: 700; box-shadow: inset 0 -2px 0 var(--sw-accent); }
+.sw-code-bar button:focus-visible { outline: 3px solid var(--sw-hl-idea); outline-offset: -3px; }
+.sw-code-bar .sw-copy, .sw-code-bar .sw-copy:focus { margin-left: auto; color: var(--sw-accent); font-weight: 600; }
+.sw-code pre { margin: 0; padding: .75rem; font-size: .8rem; background: var(--sw-card); }
+.sw-code pre code { white-space: pre-wrap; word-break: break-word; }
+.sw-note { font-size: .8rem; color: var(--sw-faint); }
+@media (max-width: 640px) { .sw-card { grid-template-columns: minmax(0, 1fr); } .sw-tabs { border-right: 0; border-bottom: 1px solid var(--sw-rule); } }

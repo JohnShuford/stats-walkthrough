@@ -1,5 +1,163 @@
 ---
 title: "Unit 1 — EDA & Sampling"
+css: ../components/components.css
 ---
 
-This unit is being built.
+::: {.sw-draft}
+Statistics starts with a pile of numbers and a question: what's typical here, and how much do things vary? This unit gives you the first tools for answering that, and a look at where the numbers come from in the first place. [How you collect data matters as much as how you summarize it.]{.hl}
+:::
+
+```{ojs}
+//| echo: false
+// Vendored libraries (assets/vendor-loader.html); shadow the OJS stdlib's CDN-loading versions.
+d3 = window.d3
+```
+
+```{ojs}
+//| echo: false
+import {parseNumbers, summarize, quartileSteps} from "../components/summary-stats.js"
+```
+
+```{ojs}
+//| echo: false
+import {fmt, paren, fill} from "../components/format.js"
+```
+
+```{ojs}
+//| echo: false
+import {createText} from "../components/text.js"
+```
+
+```{ojs}
+//| echo: false
+import {tex, rich} from "../components/dom.js"
+```
+
+```{ojs}
+//| echo: false
+import {dataEditor} from "../components/data-editor.js"
+```
+
+```{ojs}
+//| echo: false
+import {conceptCard} from "../components/concept-card.js"
+```
+
+```{ojs}
+//| echo: false
+import {codeTabs} from "../components/code-tabs.js"
+```
+
+```{ojs}
+//| echo: false
+import {statSnippets} from "../components/snippets.js"
+```
+
+```{ojs}
+//| echo: false
+T = FileAttachment("01-eda-text.yml").text().then((src) => createText(src, window.jsyaml.load))
+```
+
+## Start with some data
+
+::: {.sw-draft}
+Here are eight numbers. Change them, add some, delete some: everything on this page recalculates as you type. Notice the 102: [the mean is pulled toward extreme values; the median barely notices them.]{.hl}
+:::
+
+```{ojs}
+//| echo: false
+viewof raw = dataEditor({value: "-3, 2, 15, 18, 21, -12, 102, -17", T})
+```
+
+```{ojs}
+//| echo: false
+parsed = parseNumbers(raw)
+```
+
+```{ojs}
+//| echo: false
+stats = summarize(parsed.values)
+```
+
+```{ojs}
+//| echo: false
+{
+  const msgs = [stats.n === 1 ? T("editor.count_one") : T("editor.count_many", {count: stats.n})];
+  let warn = false;
+  if (parsed.bad.length) { msgs.push(T("editor.ignoring", {tokens: parsed.bad.map((b) => `“${b}”`).join(", ")})); warn = true; }
+  if (stats.n < 2) { msgs.push(T("editor.need_two")); warn = true; }
+  return html`<p class="sw-status ${warn ? "sw-warn" : ""}" aria-live="polite">${msgs.join(" · ")}</p>`;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="sw-strip">${[["mean", stats.mean], ["median", stats.median], ["sd", stats.sd]].map(([id, v]) =>
+  html`<div class="sw-tile" data-stat="${id}"><div class="sw-label">${T(`tiles.${id}`)}</div><div class="sw-value">${fmt(v)}</div></div>`)}</div>`
+```
+
+::: {.sticky}
+**Try this:** delete the 102. Watch how far the mean moves compared with the median.
+:::
+
+## Summary statistics
+
+```{ojs}
+//| echo: false
+viewof stat = conceptCard({value: "mean", tabs: ["mean", "median", "variance", "sd"].map((id) => ({id, label: T(`stats.${id}.label`)}))})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Fills the card's panel for the selected tab with the current data.
+cardPanel = {
+  const s = stats;
+  const needTwo = (stat === "variance" || stat === "sd") && s.n < 2;
+  const terms = s.x.map(paren).join(" + ");
+  const worked = {
+    mean: () => tex(String.raw`\bar{x} = \frac{${terms}}{${s.n}} = \frac{${fmt(s.sum)}}{${s.n}} = ${fmt(s.mean)}`, true),
+    median: () => {
+      const m = s.n % 2 ? [(s.n - 1) / 2] : [s.n / 2 - 1, s.n / 2];
+      const chips = html`<div class="sw-chips">${s.sorted.map((v, i) => html`<span class="sw-chip ${m.includes(i) ? "sw-mid" : ""}">${fmt(v)}</span>`)}</div>`;
+      const line = s.n % 2
+        ? String.raw`\text{median} = x_{(${m[0] + 1})} = ${fmt(s.median)}`
+        : String.raw`\text{median} = \frac{x_{(${m[0] + 1})} + x_{(${m[1] + 1})}}{2} = \frac{${paren(s.sorted[m[0]])} + ${paren(s.sorted[m[1]])}}{2} = ${fmt(s.median)}`;
+      return html`<div><p>${rich(T("card.median.sort_first"))}</p>${chips}${tex(line, true)}</div>`;
+    },
+    variance: () => {
+      const rows = s.x.map((v, i) => html`<tr><td>${i + 1}</td><td>${fmt(v)}</td><td>${fmt(s.dev[i])}</td><td>${fmt(s.sq[i])}</td></tr>`);
+      return html`<div>
+        <p>${rich(T("card.variance.step1"))} ${tex(String.raw`\bar{x} = ${fmt(s.mean)}`)}</p>
+        <p>${rich(T("card.variance.step2"))}</p>
+        <div class="sw-scroll"><table class="sw-devtable"><thead><tr><th>i</th><th>${tex("x_i")}</th><th>${tex(String.raw`x_i - \bar{x}`)}</th><th>${tex(String.raw`(x_i - \bar{x})^2`)}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p>${rich(T("card.variance.step3"))}</p>
+        ${tex(String.raw`s^2 = \frac{${fmt(s.ss)}}{${s.n} - 1} = \frac{${fmt(s.ss)}}{${s.n - 1}} = ${fmt(s.variance)}`, true)}
+      </div>`;
+    },
+    sd: () => tex(String.raw`s = \sqrt{s^2} = \sqrt{${fmt(s.variance)}} = ${fmt(s.sd)}`, true)
+  };
+  const equation = {
+    mean: String.raw`\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i`,
+    median: s.n % 2 ? String.raw`\text{median} = x_{\left(\frac{n+1}{2}\right)}` : String.raw`\text{median} = \frac{x_{(n/2)} + x_{(n/2+1)}}{2}`,
+    variance: String.raw`s^2 = \frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2`,
+    sd: String.raw`s = \sqrt{s^2} = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2}`
+  }[stat];
+  const symbol = {mean: String.raw`\bar{x}`, median: String.raw`\text{median}`, variance: "s^2", sd: "s"}[stat];
+  const value = {mean: s.mean, median: s.median, variance: s.variance, sd: s.sd}[stat];
+  const result = needTwo ? html`<span>${T("editor.need_two")}</span>` : tex(`${symbol} = ${fmt(value)}`);
+  viewof stat.setPanel(html`<div>
+    <h3>${T(`stats.${stat}.label`)}</h3>
+    <p>${rich(T(`stats.${stat}.definition`))}${stat === "variance" ? html` ${rich(T("stats.variance.trap"))}` : ""}</p>
+    <div class="sw-result">${result}</div>
+    <details><summary>${T("card.show_math")}</summary>
+      <p><b>${T("card.equation")}</b></p>${tex(equation, true)}
+      ${needTwo ? "" : html`<p><b>${T("card.using_data")}</b></p>${worked[stat]()}`}
+    </details>
+    <details><summary>${T("card.go_deeper")}</summary><p>${rich(T(`stats.${stat}.deeper`))}</p></details>
+    <p><b>${T("card.try_it")}</b> <span class="sw-note">(${T("card.try_it_note")})</span></p>
+    ${codeTabs(statSnippets(s.x)[stat], T)}
+  </div>`);
+  return stat;
+}
+```
