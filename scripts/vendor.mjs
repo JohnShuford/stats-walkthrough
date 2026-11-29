@@ -14,6 +14,7 @@ const FILES = [
   ['htl', 'dist/htl.min.js', 'htl.min.js'],
   ['@observablehq/inputs', 'dist/inputs.min.js', 'inputs.min.js'],
   ['katex', 'dist/katex.min.js', 'katex/katex.min.js'],
+  ['js-yaml', 'dist/js-yaml.min.js', 'js-yaml.min.js'],
   ['katex', 'dist/katex.min.css', 'katex/katex.min.css'],
 ];
 

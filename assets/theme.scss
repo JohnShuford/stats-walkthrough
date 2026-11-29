@@ -1,27 +1,99 @@
 /*-- scss:defaults --*/
 
-// Global style tokens. Change the look of the whole site here.
-// Starting direction: high-contrast light theme with black. All pairs meet WCAG AA.
-$sw-bg:        #FFFFFF;   // page background
-$sw-text:      #111111;   // body text (19.3:1 on white)
-$sw-accent:    #000000;   // links, highlights, active nav
-$sw-muted:     #555555;   // secondary text (7.5:1 on white)
-$sw-border:    #D0D0D0;   // rules, card borders (decorative only)
-$sw-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-$sw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-$sw-space:     1rem;      // base spacing unit
+// Global style tokens: "Textbook, color-coded" (style guide v1, approved 2026-11-27).
+// Change the look of the whole site here. Contrast ratios are against $sw-paper.
+
+// Surfaces and text
+$sw-paper:      #FBFAF6;   // page background
+$sw-card:       #FFFFFF;   // tiles, panels, code
+$sw-ink:        #1B1B1B;   // body text (16:1)
+$sw-pencil:     #4A4A4A;   // secondary text (8.6:1)
+$sw-faint:      #6B665C;   // labels, captions (5.6:1)
+$sw-rule:       #E4E0D6;   // lines, borders (decorative only)
+$sw-wash:       #F4F1EA;   // tab rails, code bars
+$sw-accent:     #1F4E79;   // ink blue: links, buttons, active tab, key numbers, charts (8.9:1)
+$sw-accent-bg:  #EEF3F8;   // note callout background
+
+// Highlighters: the only other colors, each with one fixed meaning
+$sw-hl-idea:    #FFD60A;   // yellow: big idea; also "selected" in animations and charts
+$sw-hl-def:     #50C878;   // green: definition
+$sw-hl-trap:    #FF6996;   // pink: common trap
+$sw-sticky:     #FFF3A8;   // "Try this" notes
+
+// Type (system fonts only: nothing to download, works offline)
+$sw-font-head:  Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+$sw-font-body:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$sw-font-mono:  ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+$sw-space:      1rem;
 
 // Map tokens onto Bootstrap/Quarto variables.
-$body-bg: $sw-bg;
-$body-color: $sw-text;
+$body-bg: $sw-paper;
+$body-color: $sw-ink;
 $link-color: $sw-accent;
-$text-muted: $sw-muted;
-$border-color: $sw-border;
+$text-muted: $sw-pencil;
+$border-color: $sw-rule;
 $font-family-sans-serif: $sw-font-body;
 $font-family-monospace: $sw-font-mono;
+$headings-font-family: $sw-font-head;
+$headings-font-weight: 700;
+$line-height-base: 1.6;
 $spacer: $sw-space;
+$sidebar-bg: $sw-paper;
+$footer-bg: $sw-paper;
+$code-color: $sw-ink;
 
 /*-- scss:rules --*/
 
 a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.sidebar-item .active { font-weight: 600; }
+.sidebar-item .active { font-weight: 600; color: $sw-accent; }
+h2 { border-bottom: 1px solid $sw-rule; padding-bottom: .2rem; }
+.subtitle { color: $sw-pencil; }
+
+// Highlighter marks. Use in Markdown as [text]{.hl}, [term]{.hl-def}, [Trap:]{.hl-trap}.
+@mixin sw-highlighter($color, $a1, $a2, $a3) {
+  background: linear-gradient(100deg, rgba($color, 0) .5%, rgba($color, $a1) 2%, rgba($color, $a2) 50%, rgba($color, $a3) 97%, rgba($color, 0) 99.5%);
+  padding: 0 .2em;
+  border-radius: .35em .15em .4em .2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl      { @include sw-highlighter($sw-hl-idea, .75, .55, .7); }
+.hl-def  { @include sw-highlighter($sw-hl-def, .42, .3, .4); }
+.hl-trap { @include sw-highlighter($sw-hl-trap, .45, .32, .42); }
+
+// "Try this" sticky note. Use as ::: {.sticky} … :::
+.sticky {
+  background: $sw-sticky;
+  padding: .6rem .9rem;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, .15);
+  transform: rotate(-.8deg);
+  max-width: 34rem;
+  margin: 1rem 0;
+}
+@media (prefers-reduced-motion: reduce) { .sticky { transform: none; } }
+
+// Plain-information note. Use as ::: {.note} … :::
+.note {
+  border-left: 3px solid $sw-accent;
+  background: $sw-accent-bg;
+  padding: .5rem .8rem;
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0;
+}
+
+// Exported for OJS components: read with getComputedStyle(document.documentElement).
+:root {
+  --sw-paper: #{$sw-paper}; --sw-card: #{$sw-card}; --sw-ink: #{$sw-ink}; --sw-pencil: #{$sw-pencil};
+  --sw-faint: #{$sw-faint}; --sw-rule: #{$sw-rule}; --sw-wash: #{$sw-wash}; --sw-accent: #{$sw-accent};
+  --sw-accent-bg: #{$sw-accent-bg}; --sw-hl-idea: #{$sw-hl-idea}; --sw-hl-def: #{$sw-hl-def};
+  --sw-hl-trap: #{$sw-hl-trap}; --sw-sticky: #{$sw-sticky};
+}
+
+// Draft text marker: dashed rule + label. Delta removes drafts as he approves text; the release test blocks drafts on the live site.
+.sw-draft { border-left: 2px dashed $sw-rule; padding: .1rem .9rem; margin: .75rem 0; display: block; }
+.sw-draft::before { content: "Draft text: Delta to rewrite"; display: block; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: $sw-faint; margin-bottom: .15rem; }
+span.sw-draft { display: inline; border-left: 0; padding: 0; margin: 0; border-bottom: 2px dashed $sw-rule; }
+span.sw-draft::before { content: none; }
+
+// file:// notice (assets/file-notice.html)
+#sw-file-notice { margin: 0 0 1rem; }

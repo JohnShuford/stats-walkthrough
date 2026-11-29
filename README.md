@@ -26,6 +26,8 @@ Double-clicking an HTML file (a `file://` address) is not enough: Chrome blocks 
 2. `npm install` (test tooling and library copies only; nothing is bundled into the site).
 3. `npm run render` builds the site into `_site/`.
 
+Adding a new folder of pages? Give it a `_metadata.yml` like `units/_metadata.yml` so math finds the vendored KaTeX (Quarto writes that path into each page as-is). Page text that interactive components show lives in `units/NN-name-text.yml`.
+
 ## Testing
 
 `npm test` runs the Playwright checks (built files, the site shell, and offline behavior). Run `npx playwright install chromium` once first.

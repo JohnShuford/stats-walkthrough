@@ -19,7 +19,9 @@
     "@playwright/test": "^1.65.1",
     "d3": "^7.9.2",
     "htl": "^0.3.1",
+    "js-yaml": "^4.3.2",
     "katex": "^0.19.1"
   },
-  "private": true
+  "private": true,
+  "type": "module"
 }

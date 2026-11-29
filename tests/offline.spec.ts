@@ -37,13 +37,15 @@ test('no external requests', async ({ page }, info) => {
 // need a local server; README "Viewing locally" says so, and the page shows #local-server-hint.
 const FILE_VERDICT = 'Chrome blocks module scripts on file:// — use `python3 -m http.server` (see README)';
 
-test('fallback hint shown on file://', async ({ page }, info) => {
-  test.skip(info.project.name !== 'file', 'file:// behavior only');
-  await goOffline(page);
-  await page.goto(urlFor('file', 'dev/smoke.html'));
-  await expect(page.locator('#local-server-hint')).toBeVisible();
-  await expect(page.locator('#local-server-hint')).toContainText('python3 -m http.server');
-});
+for (const p of ['index.html', 'units/01-eda.html']) {
+  test(`file notice shown on file:// (${p})`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'file', 'file:// behavior only');
+    await goOffline(page);
+    await page.goto(urlFor('file', p));
+    await expect(page.locator('#sw-file-notice')).toBeVisible();
+    await expect(page.locator('#sw-file-notice')).toContainText('python3 -m http.server');
+  });
+}
 
 test.describe('smoke page', () => {
   test.beforeEach(async ({ page }, info) => {
@@ -52,9 +54,9 @@ test.describe('smoke page', () => {
     await page.goto(urlFor(info.project.name, 'dev/smoke.html'));
   });
 
-  test('fallback hint hidden when OJS runs', async ({ page }) => {
+  test('OJS runs and the file notice stays hidden', async ({ page }) => {
     await expect(page.locator('#smoke-mean')).toHaveText('4');
-    await expect(page.locator('#local-server-hint')).toBeHidden();
+    await expect(page.locator('#sw-file-notice')).toBeHidden();
   });
 
   test('slider updates chart and math', async ({ page }) => {

@@ -3,10 +3,6 @@ title: "Smoke test: offline interactivity"
 search: false
 ---
 
-::: {#local-server-hint .callout-warning}
-If this page looks empty, run `python3 -m http.server` in the `_site` folder and open <http://localhost:8000>.
-:::
-
 This page exists to prove the site's interactive pieces work with no network. Inline math such as $E[X] = \lambda$ is rendered by the vendored KaTeX.
 
 ```{ojs}
@@ -16,15 +12,6 @@ d3 = window.d3
 Plot = window.Plot
 Inputs = window.Inputs
 katex = window.katex
-```
-
-```{ojs}
-//| echo: false
-// OJS is running, so the "run a local server" hint is not needed.
-hintHidden = {
-  document.getElementById("local-server-hint").hidden = true;
-  return true;
-}
 ```
 
 ```{ojs}

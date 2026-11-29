@@ -8,6 +8,8 @@ project:
     - dev/*.qmd
   resources:
     - assets/vendor/
+    - components/
+    - units/*-text.yml
 
 website:
   title: "Statistics, Walked Through"
@@ -38,6 +40,7 @@ format:
     theme: [default, assets/theme.scss]
     toc: true
     include-in-header: assets/vendor-loader.html
+    include-before-body: assets/file-notice.html
     html-math-method:
       method: katex
       url: "assets/vendor/katex/"

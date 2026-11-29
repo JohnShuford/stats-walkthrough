@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: 'tests',
   reporter: 'line',
   projects: [
-    { name: 'http', use: { baseURL: 'http://localhost:4321', browserName: 'chromium' } },
+    { name: 'http', testIgnore: /unit\//, use: { baseURL: 'http://localhost:4321', browserName: 'chromium' } },
     { name: 'file', testMatch: /offline\.spec\.ts/, use: { browserName: 'chromium' } },
   ],
   webServer: {

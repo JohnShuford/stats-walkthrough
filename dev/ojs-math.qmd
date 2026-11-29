@@ -1,0 +1,16 @@
+---
+title: "Fixture: OJS math without Markdown math"
+search: false
+---
+
+This page has no Markdown math on purpose.
+
+```{ojs}
+//| echo: false
+{
+  const el = document.createElement("span");
+  el.id = "ojs-math";
+  window.katex.render("x^2", el);
+  return el;
+}
+```

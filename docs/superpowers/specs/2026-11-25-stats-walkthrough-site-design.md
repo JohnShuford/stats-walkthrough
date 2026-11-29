@@ -95,7 +95,7 @@ Delta's note: start with A, keep it lightweight, and revise the architecture lat
 
 - **Left sidebar** listing Units 1–7 and the Appendix, collapsible (show/hide toggle). Quarto's built-in sidebar navigation.
 - **Search** (Cmd/Ctrl+K) over all pages, so the Appendix works as a searchable reference. Quarto's built-in search; confirm the keyboard shortcut works or add a small binding.
-- **Look:** starting direction is a **high-contrast light theme with black** (Delta is leaning away from black and gold). The final look is settled during the build with Delta driving. All colors, fonts, and spacing live as variables in one global stylesheet (`assets/theme.scss`), so the whole site's look can be adjusted in one place.
+- **Look:** "Textbook, color-coded", approved 2026-11-27. The full style guide (tokens, highlighter system, type) is in the Unit 1 design, section Style (`2026-11-27-unit-1-design.md`), implemented in `assets/theme.scss`.
 
 ### Shared components (reused across units)
 
@@ -178,7 +178,7 @@ The Notion crib sheet, converted to Quarto Markdown (math is already LaTeX), as 
 - Audience: data-literate teammates and stats-curious people; accessible.
 - Editable data and parameter sliders throughout.
 - Left show/hide sidebar for units + Appendix; Appendix searchable with Cmd+K.
-- Look: high-contrast light/black direction, settled during the build with Delta driving; global editable stylesheet.
+- Look: "Textbook, color-coded" (see Unit 1 design, Style); global editable stylesheet.
 - Clean surface, deep layers (surface → math → derivations).
 - Copy-and-paste-ready snippets.
 - Appendix as documentation-style reference plus a Plain English ↔ Stats glossary.
