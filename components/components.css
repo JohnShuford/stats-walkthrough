@@ -134,3 +134,23 @@ dialog.sw-dialog form button { border: 1.5px solid var(--sw-accent); color: var(
 .sw-count-input input { width: 5rem; font: inherit; padding: .2rem .4rem; border: 1px solid var(--sw-rule); border-radius: 4px; background: var(--sw-card); color: var(--sw-ink); }
 .sw-count-result { color: var(--sw-accent); }
 .sw-rules .sw-card[hidden] { display: none; }
+/* Unit 2: casino coin */
+.sw-coins { background: var(--sw-card); border: 1px solid var(--sw-rule); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.sw-coin-row { display: grid; grid-template-columns: 7rem repeat(3, minmax(0, 1fr)); gap: .5rem 1rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--sw-rule); }
+.sw-coin-row label { display: flex; flex-direction: column; font-size: .8rem; color: var(--sw-faint); margin: 0; }
+.sw-coin-row input[type=range] { width: 100%; accent-color: var(--sw-accent); }
+.sw-coin-name { display: flex; align-items: center; gap: .4rem; font-weight: 600; }
+.sw-num { font-variant-numeric: tabular-nums; color: var(--sw-ink); font-weight: 600; }
+.sw-coin-post { display: flex; flex-direction: column; gap: .2rem; }
+.sw-coin-post .sw-label { font-size: .8rem; color: var(--sw-faint); }
+.sw-bar { height: .7rem; background: var(--sw-wash); border-radius: 4px; overflow: hidden; }
+.sw-bar-fill { height: 100%; background: var(--sw-accent); }
+.sw-coin-controls { display: flex; gap: .5rem; flex-wrap: wrap; margin: .75rem 0; }
+.sw-coin-controls button { color: var(--sw-accent); border: 1.5px solid var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .3rem .8rem; font: inherit; font-weight: 600; font-size: .9rem; }
+.sw-coin-controls button:focus-visible { outline: 3px solid var(--sw-hl-idea); outline-offset: 2px; }
+.sw-coin-controls button.sw-reset { color: var(--sw-pencil); border-color: var(--sw-rule); font-weight: 500; }
+.sw-flip-faces { display: flex; gap: 2px; flex-wrap: wrap; min-height: 1.5rem; }
+.sw-impossible { color: var(--sw-ink); border-left: 3px solid var(--sw-hl-trap); padding-left: .5rem; }
+.sw-revealed { font-weight: 700; background: var(--sw-hl-idea); display: inline-block; padding: .1rem .5rem; border-radius: 4px; }
+.sw-next-heads { color: var(--sw-accent); }
+@media (max-width: 640px) { .sw-coin-row { grid-template-columns: minmax(0, 1fr); } }

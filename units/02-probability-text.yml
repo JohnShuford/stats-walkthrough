@@ -128,3 +128,23 @@ rules:
 card:
   copy: "Copy"
   copied: "Copied"
+
+coin:
+  coin: "Coin {coin}"
+  p_heads: "Chance of heads"
+  prior: "Chance the dealer picks it"
+  posterior: "Chance it's this coin now"
+  flip: "Flip {rolls}"
+  reveal: "Reveal the coin"
+  new_round: "New round"
+  revealed: "The dealer was using coin {coin}."
+  history: "{rolls} flips: {a} heads, {b} tails"
+  none: "No flips yet. The dealer has secretly picked a coin."
+  impossible: "None of these coins could have produced those flips. Change a coin's chance of heads, or start a new round."
+  next_heads: "Chance the next flip is heads (Law of Total Probability):"
+  bayes_intro: "DRAFT Bayes' theorem weighs each coin by how likely it was to begin with (its prior) times how well it explains the flips you've seen (its likelihood), then rescales so the chances add to 1. [Every flip is evidence, and the beliefs move with it.]{.hl}"
+  col_coin: "Coin"
+  col_prior: "Prior"
+  col_likelihood: "Likelihood of the flips"
+  col_product: "Prior × likelihood"
+  col_posterior: "Posterior"

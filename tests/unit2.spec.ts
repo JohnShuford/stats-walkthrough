@@ -221,3 +221,69 @@ test.describe('rules card', () => {
     await expect(rules(page).locator('.sw-card:not([hidden])')).toHaveCount(1);
   });
 });
+
+test.describe('casino coin', () => {
+  const pouch = (page: Page) => page.locator('.sw-coins');
+  const post = (page: Page, i: number) => pouch(page).locator(`[data-posterior="${i}"]`);
+  const flips = (page: Page, seq: string[]) => page.evaluate((s) => (window as any).__swCoinFlips(s), seq);
+
+  test('defaults: P(next heads) is 0.65', async ({ page }) => {
+    await open(page);
+    await expect(pouch(page).locator('[data-next-heads]')).toContainText('0.65');
+  });
+
+  test('Bayes updates match the hand calculation', async ({ page }) => {
+    await open(page);
+    await flips(page, ['H']);
+    await expect(post(page, 2)).toContainText('0.6154');
+    await flips(page, ['H', 'H']);
+    await expect(post(page, 2)).toContainText('0.7191');
+    await flips(page, ['H', 'T']);
+    await expect(post(page, 2)).toContainText('0.3902');
+  });
+
+  test('priors always sum to 1', async ({ page }) => {
+    await open(page);
+    await pouch(page).locator('input[data-coin-prior="1"]').fill('0.8');
+    const priors = await pouch(page).locator('input[data-coin-prior]').evaluateAll((els) => els.map((e) => Number((e as HTMLInputElement).value)));
+    expect(priors.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
+    expect(priors[0]).toBeCloseTo(0.8, 6);
+  });
+
+  test('a coin that always lands heads is ruled out by one tails', async ({ page }) => {
+    await open(page);
+    await pouch(page).locator('input[data-coin-p="2"]').fill('1');
+    await flips(page, ['T']);
+    await expect(post(page, 2)).toContainText('0');
+    await expect(post(page, 1)).toContainText('1');
+  });
+
+  test('impossible evidence shows a message', async ({ page }) => {
+    await open(page);
+    await pouch(page).locator('input[data-coin-p="1"]').fill('1');
+    await pouch(page).locator('input[data-coin-p="2"]').fill('1');
+    await flips(page, ['T']);
+    await expect(pouch(page).locator('.sw-impossible')).toBeVisible();
+  });
+
+  test('n from the rules card sets the number of coins', async ({ page }) => {
+    await open(page);
+    await page.locator('.sw-rules .sw-tabs input[value="total"]').locator('..').click();
+    await page.locator('.sw-rules select[data-n]').selectOption('3');
+    await expect(pouch(page).locator('[data-coin]')).toHaveCount(3);
+  });
+
+  test('flip, reveal, and new round by keyboard', async ({ page }) => {
+    await open(page);
+    await pouch(page).locator('button[data-flip="10"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(pouch(page).locator('.sw-flip-history')).toContainText('10');
+    await pouch(page).locator('button[data-reveal]').focus();
+    await page.keyboard.press('Enter');
+    await expect(pouch(page).locator('.sw-revealed')).toBeVisible();
+    await pouch(page).locator('button[data-new-round]').focus();
+    await page.keyboard.press('Enter');
+    await expect(pouch(page).locator('.sw-revealed')).toBeHidden();
+    await expect(pouch(page).locator('.sw-flip-history')).not.toContainText('10');
+  });
+});

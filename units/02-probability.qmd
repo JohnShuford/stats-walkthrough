@@ -126,3 +126,14 @@ probPanel = {
 //| output: false
 countPanel = { viewof countRule.setPanel(SW.countingPanel(countRule, T)); return countRule; }
 ```
+
+## The casino coin {#casino-coin}
+
+::: {.sw-draft}
+The dealer keeps a pouch of coins. Some are fair, some are loaded toward heads. The dealer secretly picks one and you get to watch it flip. Before any flips, the [Law of Total Probability]{.hl-def} says how likely heads is overall. After each flip, [Bayes' theorem]{.hl-def} says how likely it is that each coin is the one in play. [Trap:]{.hl-trap} a few heads in a row don't prove the coin is loaded; fair coins do that too.
+:::
+
+```{ojs}
+//| echo: false
+SW.coinPouch(nCoins, T)
+```
