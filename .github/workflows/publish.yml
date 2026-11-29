@@ -29,8 +29,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run render
-      # Tests gate the deploy. The file:// project is local-only (it documents a known Chrome limit).
-      - run: npx playwright test --project=http
+      # Tests gate the deploy: browser tests (http) and pure-logic tests (unit). The file:// project is
+      # local-only (it documents a known Chrome limit). R snippet tests skip in CI (no Rscript).
+      - run: npx playwright test --project=http --project=unit
         env:
           CI: "true"
           SW_RELEASE: "1"   # release gate: no draft text on the live site
