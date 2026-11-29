@@ -76,3 +76,70 @@ test.describe('casino table', () => {
     await expect(table(page).locator('[data-tally="B"]')).toContainText('7.7%');
   });
 });
+
+test.describe('venn diagram', () => {
+  const venn = (page: Page) => page.locator('.sw-venn');
+  const shaded = async (page: Page) => (await venn(page).locator('[data-atom].sw-shaded').evaluateAll((els) => els.map((e) => e.getAttribute('data-atom')))).sort();
+  const EXPECT: [string, string[], number][] = [
+    ['A', ['a', 'b'], 3], ['B', ['b', 'c'], 3], ['AandB', ['b'], 2], ['empty', [], 0], ['notA', ['c', 'd'], 3], ['notB', ['a', 'd'], 3],
+    ['AorB', ['a', 'b', 'c'], 4], ['AnotB', ['a'], 1], ['notAandB', ['c'], 1], ['AornotB', ['a', 'b', 'd'], 5], ['notAorB', ['b', 'c', 'd'], 5],
+    ['neither', ['d'], 2], ['notboth', ['a', 'c', 'd'], 4],
+  ];
+
+  test('every expression shades its regions and shows its count', async ({ page }) => {
+    await open(page);
+    for (const [id, atoms, count] of EXPECT) {
+      await venn(page).locator(`[data-expr="${id}"]`).click();
+      expect(await shaded(page), id).toEqual(atoms);
+      await expect(venn(page).locator('.sw-venn-formula'), id).toContainText(`${count}/6`);
+    }
+  });
+
+  test('clicking a region selects its expression', async ({ page }) => {
+    await open(page);
+    for (const [atom, expr] of [['a', 'AnotB'], ['b', 'AandB'], ['c', 'notAandB'], ['d', 'neither']]) {
+      // Click the region's own interior point (a bounding-box center can fall in a neighboring region).
+      const region = venn(page).locator(`.sw-venn-svg [data-atom="${atom}"]`);
+      const [hx, hy] = (await region.getAttribute('data-hit'))!.split(',').map(Number);
+      await venn(page).locator('.sw-venn-svg').scrollIntoViewIfNeeded();
+      const box = (await venn(page).locator('.sw-venn-svg').boundingBox())!;
+      const vbW = Number((await venn(page).locator('.sw-venn-svg').getAttribute('viewBox'))!.split(' ')[2]);
+      const k = box.width / vbW;
+      await page.mouse.click(box.x + hx * k, box.y + hy * k);
+      await expect(venn(page).locator(`[data-expr="${expr}"]`)).toHaveAttribute('aria-selected', 'true');
+    }
+  });
+
+  test('names appear in the title', async ({ page }) => {
+    await open(page);
+    await venn(page).locator('[data-expr="AorB"]').click();
+    await expect(venn(page).locator('.sw-venn-title')).toContainText('Union');
+    await venn(page).locator('[data-expr="neither"]').click();
+    await expect(venn(page).locator('.sw-venn-title')).toContainText('De Morgan');
+  });
+
+  test('changing an event at the table updates the diagram', async ({ page }) => {
+    await open(page);
+    await page.locator('.sw-casino select[data-event="B"]').selectOption('six');
+    await venn(page).locator('[data-expr="AandB"]').click();
+    await expect(venn(page).locator('.sw-venn-formula')).toContainText('1/6');
+  });
+
+  test('two dice show counts and a full list on request', async ({ page }) => {
+    await open(page);
+    await page.locator('.sw-casino button[data-game="twoDice"]').click();
+    await venn(page).locator('[data-expr="A"]').click();
+    await expect(venn(page).locator('.sw-venn-formula')).toContainText('6/36');
+    await venn(page).locator('button.sw-venn-show').click();
+    await expect(venn(page).locator('.sw-venn-list')).toContainText('3-4');
+  });
+
+  test('the expression list works by keyboard', async ({ page }) => {
+    await open(page);
+    await venn(page).locator('[role="listbox"]').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(venn(page).locator('[data-expr="B"]')).toHaveAttribute('aria-selected', 'true');
+    expect(await shaded(page)).toEqual(['b', 'c']);
+  });
+});

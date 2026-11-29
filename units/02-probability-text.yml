@@ -45,3 +45,23 @@ tally:
   theory: "True probability"
   rolls: "{rolls} rolls so far"
   draws: "{rolls} cards drawn so far (each card goes back in the deck)"
+
+venn:
+  list: "Expressions"
+  pick: "Pick an expression, or click a region of the diagram:"
+  show: "Show the outcomes"
+  hide: "Hide the outcomes"
+  none: "No outcomes: this region is empty."
+  atoms:
+    a: "In A only"
+    b: "In both A and B"
+    c: "In B only"
+    d: "In neither A nor B"
+  names:
+    AandB: "Intersection (both)"
+    empty: "Empty set (impossible)"
+    notA: "Complement of A (not A)"
+    notB: "Complement of B (not B)"
+    AorB: "Union (A or B, or both)"
+    neither: "Neither A nor B, which equals (A ∪ B)′ by De Morgan's law"
+    notboth: "Not both, which equals (A ∩ B)′ by De Morgan's law"

@@ -47,3 +47,20 @@ viewof table = SW.casinoTable(T)
 //| output: false
 summary = SW.summarizeEvents(table.game, table.A.keys, table.B.keys)
 ```
+
+## The Venn diagram
+
+::: {.sw-draft}
+Each circle is one of your events, and the box around them is the whole sample space. The outcomes from the table sit in their regions, so [a probability here is just counting: favorable outcomes over all outcomes.]{.hl} Click a region, or pick an expression from the list.
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+vennStore = ({id: "A"})
+```
+
+```{ojs}
+//| echo: false
+SW.venn(summary, table, T, vennStore)
+```
