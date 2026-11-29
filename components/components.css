@@ -35,3 +35,14 @@
 .sw-code pre code { white-space: pre-wrap; word-break: break-word; }
 .sw-note { font-size: .8rem; color: var(--sw-faint); }
 @media (max-width: 640px) { .sw-card { grid-template-columns: minmax(0, 1fr); } .sw-tabs { border-right: 0; border-bottom: 1px solid var(--sw-rule); } }
+.sw-boxplot svg { display: block; overflow: visible; }
+.sw-hit { cursor: pointer; font-weight: 600; font-size: 12px; fill: var(--sw-accent); }
+.sw-hit:hover, .sw-hit:focus { text-decoration: underline; outline: none; }
+.sw-hit:focus-visible { paint-order: stroke; stroke: var(--sw-hl-idea); stroke-width: 4px; }
+dialog.sw-dialog { background: var(--sw-paper); color: var(--sw-ink); border: 1px solid var(--sw-rule); border-radius: 8px; max-width: min(34rem, 92vw); padding: 1.25rem; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); }
+dialog.sw-dialog::backdrop { background: rgba(0, 0, 0, .35); }
+dialog.sw-dialog h3 { margin-top: 0; border: 0; }
+dialog.sw-dialog .katex-display { overflow-x: auto; overflow-y: hidden; }
+dialog.sw-dialog form button { border: 1.5px solid var(--sw-accent); color: var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .3rem .9rem; font-weight: 600; }
+.sw-boxplot-msg { color: var(--sw-ink); border-left: 3px solid var(--sw-hl-trap); padding-left: .5rem; font-size: .9rem; }
+.sw-boxplot rect.sw-box:focus-visible { outline: none; stroke: var(--sw-ink); stroke-width: 3; }

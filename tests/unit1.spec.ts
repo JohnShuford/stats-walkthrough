@@ -92,3 +92,65 @@ test.describe('data and summary statistics', () => {
     expect(clip).toContain(`c(${DEFAULT})`);
   });
 });
+
+test.describe('box plot', () => {
+  const label = (page: Page, part: string) => page.locator(`.sw-boxplot [data-part="${part}"]`);
+  const dialog = (page: Page) => page.locator('dialog.sw-dialog');
+
+  test('box plot parts are labeled with values', async ({ page }) => {
+    await open(page);
+    await expect(label(page, 'q1')).toContainText('-5.25');
+    await expect(label(page, 'median')).toContainText('8.5');
+    await expect(label(page, 'q3')).toContainText('18.75');
+    await expect(page.locator('.sw-boxplot .sw-outlier')).toHaveCount(1);
+  });
+
+  test('each part opens its dialog', async ({ page }) => {
+    await open(page);
+    const titles: Record<string, string> = {
+      q1: 'Q1, the first quartile', median: 'Median (Q2)', q3: 'Q3, the third quartile', iqr: 'interquartile range',
+      lower_fence: 'Lower outlier fence', upper_fence: 'Upper outlier fence', whiskers: 'Whiskers', outliers: 'Outliers',
+    };
+    for (const [part, title] of Object.entries(titles)) {
+      await label(page, part).click();
+      await expect(dialog(page)).toBeVisible();
+      await expect(dialog(page).locator('h3')).toContainText(title);
+      if (part === 'q1') { await expect(dialog(page)).toContainText('2.75'); await expect(dialog(page)).toContainText('-5.25'); }
+      if (part === 'lower_fence') await expect(dialog(page)).toContainText('-41.25');
+      if (part === 'upper_fence') await expect(dialog(page)).toContainText('54.75');
+      await page.keyboard.press('Escape');
+      await expect(dialog(page)).toBeHidden();
+    }
+  });
+
+  test('the box itself opens the IQR dialog', async ({ page }) => {
+    await open(page);
+    await page.locator('.sw-boxplot rect.sw-box').click();
+    await expect(dialog(page).locator('h3')).toContainText('interquartile range');
+    await expect(dialog(page)).toContainText('24');
+  });
+
+  test('dialog from keyboard returns focus', async ({ page }) => {
+    await open(page);
+    await label(page, 'q3').focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await expect(label(page, 'q3')).toBeFocused();
+  });
+
+  test('no outliers', async ({ page }) => {
+    await open(page);
+    await editor(page).fill('-3, 2, 15, 18, 21, -12, -17');
+    await expect(page.locator('.sw-boxplot .sw-outlier')).toHaveCount(0);
+    await expect(label(page, 'outliers')).toHaveCount(0);
+  });
+
+  test('fewer than 2 numbers shows a message instead', async ({ page }) => {
+    await open(page);
+    await editor(page).fill('5');
+    await expect(page.locator('.sw-boxplot svg')).toHaveCount(0);
+    await expect(page.locator('.sw-boxplot')).toContainText('at least 2');
+  });
+});

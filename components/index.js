@@ -10,3 +10,4 @@ export * from './snippets.js';
 export * from './code-tabs.js';
 export * from './data-editor.js';
 export * from './concept-card.js';
+export * from './box-plot.js';
