@@ -219,3 +219,44 @@ test('switching methods mid-run', async ({ page }) => {
   await expect(scene.locator('g.sw-person.sw-selected')).toHaveCount(48);
   await expect(scene.locator('rect.sw-table.sw-picked')).toHaveCount(0);
 });
+
+// Keys a single tour can't always reach: the convenience caption picks "biased" or "fair" at random.
+const CONDITIONAL_KEYS = new Set(['sampling.methods.convenience.fair']);
+
+test('every text key is used and none are missing', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const missing: string[] = [];
+  page.on('console', (m) => { if (m.text().includes('missing text')) missing.push(m.text()); });
+  page.on('pageerror', (e) => { if (e.message.includes('missing text')) missing.push(e.message); });
+  await open(page);
+  // Summary card: every tab, its math, its deeper text, and Copy.
+  for (const label of ['Mean', 'Median', 'Sample variance', 'Standard deviation']) {
+    await tab(page, label).click();
+    for (const d of await page.locator('.sw-panel details').all()) await d.locator('summary').click();
+  }
+  await page.locator('.sw-code-bar .sw-copy').click();
+  // Box plot: every part.
+  for (const part of ['q1', 'median', 'q3', 'iqr', 'lower_fence', 'upper_fence', 'whiskers', 'outliers']) {
+    await page.locator(`.sw-boxplot [data-part="${part}"]`).click();
+    await page.keyboard.press('Escape');
+  }
+  // Sampling: every method.
+  for (const m of ['census', 'simple_random', 'systematic', 'stratified', 'cluster', 'convenience']) {
+    await page.locator(`.sw-scene button[data-method="${m}"]`).click();
+    await expect(page.locator('.sw-scene')).toHaveAttribute('data-done', m, { timeout: 20000 });
+  }
+  // Editor messages: one number, junk, too few.
+  await editor(page).fill('5, abc');
+  await expect(page.locator('.sw-status')).toContainText('abc');
+  const { keys, used } = await page.evaluate(() => ({ keys: (window as any).__swText.keys(), used: (window as any).__swText.used() }));
+  const unused = keys.filter((k: string) => !used.includes(k) && !CONDITIONAL_KEYS.has(k));
+  expect(unused).toEqual([]);
+  expect(missing).toEqual([]);
+});
+
+test('no horizontal scroll at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

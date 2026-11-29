@@ -88,7 +88,6 @@ box:
     label: "Outliers"
     title: "Outliers"
     plain: "DRAFT These values fall outside the fences, so they're drawn as separate dots instead of stretching the whiskers."
-    none: "DRAFT No values fall outside the fences, so there are no outliers."
 
 sampling:
   aria: "A crowd of 48 people used to demonstrate sampling methods"

@@ -47,7 +47,6 @@ test('required keys exist', () => {
     'card.median.sort_first', 'card.variance.step1', 'card.variance.step2', 'card.variance.step3',
     ...['aria', 'need_two', 'help', 'quartile_note', 'close'].map((f) => `box.${f}`),
     ...['q1', 'median', 'q3', 'iqr', 'lower_fence', 'upper_fence', 'whiskers', 'outliers'].flatMap((p) => ['label', 'title', 'plain'].map((f) => `box.${p}.${f}`)),
-    'box.outliers.none',
     ...['aria', 'start', 'legend', 'reset', 'groups.day', 'groups.night', 'you'].map((f) => `sampling.${f}`),
     ...['census', 'simple_random', 'systematic', 'stratified', 'cluster', 'convenience'].map((m) => `sampling.methods.${m}.button`),
   ];

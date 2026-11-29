@@ -114,6 +114,13 @@ samplingScene = SW.samplingScene
 T = FileAttachment("01-eda-text.yml").text().then((src) => createText(src, window.jsyaml.load))
 ```
 
+```{ojs}
+//| echo: false
+//| output: false
+// Exposed for the text-coverage test (tests/unit1.spec.ts).
+window.__swText = T
+```
+
 ## Start with some data
 
 ::: {.sw-draft}

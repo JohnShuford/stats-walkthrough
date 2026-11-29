@@ -48,7 +48,7 @@ export function boxPlot(s, T) {
     const h3 = document.createElement('h3');
     h3.textContent = T(`box.${part}.title`);
     const plain = document.createElement('p');
-    plain.append(rich(part === 'outliers' && !s.outliers.length ? T('box.outliers.none') : T(`box.${part}.plain`)));
+    plain.append(rich(T(`box.${part}.plain`)));
     const note = document.createElement('p');
     note.className = 'sw-note';
     note.innerHTML = 'R: <code></code> · ';

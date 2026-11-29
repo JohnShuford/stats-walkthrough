@@ -33,6 +33,7 @@ jobs:
       - run: npx playwright test --project=http
         env:
           CI: "true"
+          SW_RELEASE: "1"   # release gate: no draft text on the live site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

@@ -66,4 +66,10 @@ test.describe('built files', () => {
     walk('.');
     expect(offenders).toEqual([]);
   });
+
+  test('components use theme variables, not hex colors', () => {
+    const offenders = fs.readdirSync('components').filter((f) => f.endsWith('.js'))
+      .filter((f) => /#[0-9a-fA-F]{3,6}\b/.test(fs.readFileSync(path.join('components', f), 'utf8')));
+    expect(offenders).toEqual([]);
+  });
 });
