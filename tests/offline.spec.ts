@@ -28,6 +28,7 @@ test('no external requests', async ({ page }, info) => {
   for (const p of pages) {
     await page.goto(urlFor(info.project.name, p));
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500); // late lazy loads (e.g. the OJS stdlib's marked) show up after networkidle
   }
   expect(external).toEqual([]);
 });

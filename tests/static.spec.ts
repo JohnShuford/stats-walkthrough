@@ -52,4 +52,18 @@ test.describe('built files', () => {
       expect(fs.existsSync(path.join(SITE, 'assets/vendor', file)), file).toBe(true);
     }
   });
+
+  test('pages load components with import(), not OJS import statements', () => {
+    // OJS `import {…} from "…"` makes Quarto fetch `marked` from a CDN (see components/index.js).
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory() && !['node_modules', '_site', '.quarto', '.superpowers', '.git'].includes(e.name)) walk(p);
+        else if (e.name.endsWith('.qmd') && /^import\s*\{/m.test(fs.readFileSync(p, 'utf8'))) offenders.push(p);
+      }
+    };
+    walk('.');
+    expect(offenders).toEqual([]);
+  });
 });

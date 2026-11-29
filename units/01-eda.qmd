@@ -15,42 +15,86 @@ d3 = window.d3
 
 ```{ojs}
 //| echo: false
-import {parseNumbers, summarize, quartileSteps} from "../components/summary-stats.js"
+// All components in one module (see components/index.js for why this isn't an OJS import).
+SW = import(new URL("../components/index.js", document.baseURI).href)
 ```
 
 ```{ojs}
 //| echo: false
-import {fmt, paren, fill} from "../components/format.js"
+//| output: false
+parseNumbers = SW.parseNumbers
 ```
 
 ```{ojs}
 //| echo: false
-import {createText} from "../components/text.js"
+//| output: false
+summarize = SW.summarize
 ```
 
 ```{ojs}
 //| echo: false
-import {tex, rich} from "../components/dom.js"
+//| output: false
+quartileSteps = SW.quartileSteps
 ```
 
 ```{ojs}
 //| echo: false
-import {dataEditor} from "../components/data-editor.js"
+//| output: false
+fmt = SW.fmt
 ```
 
 ```{ojs}
 //| echo: false
-import {conceptCard} from "../components/concept-card.js"
+//| output: false
+paren = SW.paren
 ```
 
 ```{ojs}
 //| echo: false
-import {codeTabs} from "../components/code-tabs.js"
+//| output: false
+fill = SW.fill
 ```
 
 ```{ojs}
 //| echo: false
-import {statSnippets} from "../components/snippets.js"
+//| output: false
+tex = SW.tex
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+rich = SW.rich
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+createText = SW.createText
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+dataEditor = SW.dataEditor
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+conceptCard = SW.conceptCard
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+codeTabs = SW.codeTabs
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+statSnippets = SW.statSnippets
 ```
 
 ```{ojs}

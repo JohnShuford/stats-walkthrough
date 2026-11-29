@@ -1,0 +1,12 @@
+// Every component, in one module. Pages load it with a plain dynamic import():
+//   SW = import(new URL("../components/index.js", document.baseURI).href)
+// Do not use OJS `import {…} from "…"` in pages: Quarto's import machinery fetches
+// the `marked` library from a CDN even when nothing uses it, which breaks offline viewing.
+export * from './format.js';
+export * from './summary-stats.js';
+export * from './text.js';
+export * from './dom.js';
+export * from './snippets.js';
+export * from './code-tabs.js';
+export * from './data-editor.js';
+export * from './concept-card.js';
