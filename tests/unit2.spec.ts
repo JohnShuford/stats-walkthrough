@@ -287,3 +287,64 @@ test.describe('casino coin', () => {
     await expect(pouch(page).locator('.sw-flip-history')).not.toContainText('10');
   });
 });
+
+test('every Unit 2 text key is used and none are missing', async ({ page, context }) => {
+  test.setTimeout(90000);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const missing: string[] = [];
+  page.on('pageerror', (e) => { if (e.message.includes('missing text')) missing.push(e.message); });
+  await open(page);
+  const casino = page.locator('.sw-casino');
+  // Every game and every menu event.
+  for (const game of ['die', 'twoDice', 'card']) {
+    await casino.locator(`button[data-game="${game}"]`).click();
+    const ids = await casino.locator('select[data-event="A"] option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+    for (const id of ids.filter((v) => v !== 'custom')) await casino.locator('select[data-event="A"]').selectOption(id);
+    await casino.locator('button[data-roll="1"]').click();
+  }
+  // Two dice: Venn outcome list, including an empty region.
+  await casino.locator('button[data-game="twoDice"]').click();
+  const venn = page.locator('.sw-venn');
+  await venn.locator('button.sw-venn-show').click();
+  await venn.locator('[data-expr="empty"]').click();
+  await venn.locator('button.sw-venn-show').click();
+  // One die: custom faces, every Venn expression and region.
+  await casino.locator('button[data-game="die"]').click();
+  await casino.locator('select[data-event="A"]').selectOption('custom');
+  await casino.locator('[data-faces="A"] button[data-face="1"]').click();
+  await casino.locator('button[data-game="coin"]').click();
+  for (const id of await venn.locator('[data-expr]').evaluateAll((els) => els.map((e) => e.getAttribute('data-expr')))) await venn.locator(`[data-expr="${id}"]`).click();
+  // Rules: every panel on both tabs, plus the special cases.
+  const rules = page.locator('.sw-rules');
+  const panelTab = async (id: string) => rules.locator(`.sw-tabs input[value="${id}"]`).locator('..').click();
+  for (const id of ['complement', 'union', 'conditional', 'multiplication', 'demorgan', 'total', 'bayes']) await panelTab(id);
+  await casino.locator('select[data-event="A"]').selectOption('six');
+  await casino.locator('select[data-event="B"]').selectOption('le2');
+  await panelTab('multiplication');
+  await casino.locator('button[data-game="twoDice"]').click();
+  await casino.locator('select[data-event="B"]').selectOption('first6');
+  await casino.locator('button[data-game="die"]').click();
+  await casino.locator('select[data-event="B"]').selectOption('custom');
+  for (const f of ['4', '5', '6']) await casino.locator(`[data-faces="B"] button[data-face="${f}"]`).click();
+  await panelTab('conditional');
+  await rules.locator('button[data-ruletab="counting"]').click();
+  for (const id of ['multiplication_principle', 'permutations', 'combinations', 'replacement']) await panelTab(id);
+  await rules.locator('.sw-card:not([hidden]) .sw-code-bar .sw-copy').click();
+  // Coin: flips, impossible evidence, reveal, new round.
+  const coins = page.locator('.sw-coins');
+  await coins.locator('button[data-flip="1"]').click();
+  await coins.locator('button[data-reveal]').click();
+  await coins.locator('button[data-new-round]').click();
+  await coins.locator('input[data-coin-p="1"]').fill('1');
+  await coins.locator('input[data-coin-p="2"]').fill('1');
+  await page.evaluate(() => (window as any).__swCoinFlips(['T']));
+  const { keys, used } = await page.evaluate(() => ({ keys: (window as any).__swText.keys(), used: (window as any).__swText.used() }));
+  expect(keys.filter((k: string) => !used.includes(k))).toEqual([]);
+  expect(missing).toEqual([]);
+});
+
+test('Unit 2 has no horizontal scroll at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
