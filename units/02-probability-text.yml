@@ -1,0 +1,47 @@
+# Unit 2 text: every sentence the interactive pieces show.
+# Edit freely. Marks: [text]{.hl} big idea · [term]{.hl-def} definition · [Trap:]{.hl-trap} common trap · **bold** · `code` · $math$
+# "DRAFT " at the start means not yet approved; delete it once the sentence is yours.
+# {names} in braces are filled in by the page with live numbers. Keep them.
+
+games:
+  die: "One die"
+  twoDice: "Two dice"
+  card: "Draw a card"
+  coin: "Casino coin"
+
+events:
+  even: "Even"
+  gt3: "Greater than 3"
+  prime: "Prime"
+  six: "A six"
+  le2: "At most 2"
+  sum7: "Sum is 7"
+  doubles: "Doubles"
+  sum10: "Sum at least 10"
+  first6: "First die is 6"
+  any6: "At least one 6"
+  heart: "Heart"
+  face: "Face card"
+  king: "King"
+  red: "Red"
+  ace: "Ace"
+  custom: "Build your own…"
+
+table:
+  game: "Game"
+  event_A: "Event A"
+  event_B: "Event B"
+  faces: "Faces in event {a}"
+  face: "Face {a}"
+  roll: "Roll {rolls}"
+  draw: "Draw {rolls}"
+  reset: "Reset"
+  none_rolled: "No rolls yet."
+  none_drawn: "No cards drawn yet."
+
+tally:
+  count: "Count"
+  observed: "Observed"
+  theory: "True probability"
+  rolls: "{rolls} rolls so far"
+  draws: "{rolls} cards drawn so far (each card goes back in the deck)"

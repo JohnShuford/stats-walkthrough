@@ -1,5 +1,49 @@
 ---
 title: "Unit 2 — Probability"
+css: ../components/components.css
 ---
 
-This unit is being built.
+::: {.sw-draft}
+Probability was invented at the gambling table, so this unit is a casino. Pick a game and two events at the table below. [Everything else on the page, every diagram, rule, and number, uses the game and events you choose.]{.hl}
+:::
+
+```{ojs}
+//| echo: false
+// Vendored libraries (assets/vendor-loader.html); shadow the OJS stdlib's CDN-loading versions.
+d3 = window.d3
+```
+
+```{ojs}
+//| echo: false
+// All components in one module (see components/index.js for why this isn't an OJS import).
+SW = import(new URL("../components/index.js", document.baseURI).href)
+```
+
+```{ojs}
+//| echo: false
+T = FileAttachment("02-probability-text.yml").text().then((src) => SW.createText(src, window.jsyaml.load))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Exposed for the text-coverage test (tests/unit2.spec.ts).
+window.__swText = T
+```
+
+## The casino table
+
+::: {.sw-draft}
+A [sample space]{.hl-def} is every outcome that could happen: six faces for one die, 36 pairs for two dice, 52 cards in a deck. An [event]{.hl-def} is a set of those outcomes, like "even" or "a heart." Roll a few hundred times and watch the observed percentages settle toward the true probabilities.
+:::
+
+```{ojs}
+//| echo: false
+viewof table = SW.casinoTable(T)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+summary = SW.summarizeEvents(table.game, table.A.keys, table.B.keys)
+```

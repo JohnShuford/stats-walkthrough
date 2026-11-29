@@ -4,7 +4,7 @@ import yaml from 'js-yaml';
 import { createText } from '../../components/text.js';
 
 const SOURCE = fs.readFileSync('units/01-eda-text.yml', 'utf8');
-const ALLOWED = new Set(['n', 'k', 'start', 'nA', 'nB', 'tables', 'day', 'count', 'tokens', 'value']);
+const ALLOWED = new Set(['n', 'k', 'start', 'nA', 'nB', 'tables', 'day', 'count', 'tokens', 'value', 'game', 'a', 'b', 'ab', 'rolls', 'coin', 'p']);
 
 test('the Unit 1 text file loads and looks keys up', () => {
   const T = createText(SOURCE, yaml.load);
@@ -24,9 +24,9 @@ test('placeholders are filled', () => {
   expect(T('a.b', { day: 7, n: 8 })).toBe('7 of 8');
 });
 
-test('every value is a non-empty string using only known placeholders', () => {
-  const T = createText(SOURCE, yaml.load);
-  expect(T.keys().length).toBeGreaterThan(40);
+for (const file of fs.readdirSync('units').filter((f) => f.endsWith('-text.yml'))) test(`every value in ${file} is a non-empty string using only known placeholders`, () => {
+  const T = createText(fs.readFileSync(`units/${file}`, 'utf8'), yaml.load);
+  expect(T.keys().length).toBeGreaterThan(20);
   for (const key of T.keys()) {
     const raw = T.raw(key);
     expect(typeof raw, key).toBe('string');

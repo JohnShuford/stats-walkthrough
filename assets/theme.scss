@@ -19,6 +19,7 @@ $sw-hl-idea:    #FFD60A;   // yellow: big idea; also "selected" in animations an
 $sw-hl-def:     #50C878;   // green: definition
 $sw-hl-trap:    #FF6996;   // pink: common trap
 $sw-sticky:     #FFF3A8;   // "Try this" notes
+$sw-red:        #B3261E;   // hearts and diamonds on cards (6.6:1 on white)
 
 // Type (system fonts only: nothing to download, works offline)
 $sw-font-head:  Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -86,7 +87,7 @@ h2 { border-bottom: 1px solid $sw-rule; padding-bottom: .2rem; }
   --sw-paper: #{$sw-paper}; --sw-card: #{$sw-card}; --sw-ink: #{$sw-ink}; --sw-pencil: #{$sw-pencil};
   --sw-faint: #{$sw-faint}; --sw-rule: #{$sw-rule}; --sw-wash: #{$sw-wash}; --sw-accent: #{$sw-accent};
   --sw-accent-bg: #{$sw-accent-bg}; --sw-hl-idea: #{$sw-hl-idea}; --sw-hl-def: #{$sw-hl-def};
-  --sw-hl-trap: #{$sw-hl-trap}; --sw-sticky: #{$sw-sticky};
+  --sw-hl-trap: #{$sw-hl-trap}; --sw-sticky: #{$sw-sticky}; --sw-red: #{$sw-red};
 }
 
 // Draft text marker: dashed rule + label. Delta removes drafts as he approves text; the release test blocks drafts on the live site.

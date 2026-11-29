@@ -66,3 +66,32 @@ dialog.sw-dialog form button { border: 1.5px solid var(--sw-accent); color: var(
 .sw-clipboard { fill: var(--sw-card); stroke: var(--sw-ink); stroke-width: 2; }
 .sw-clipboard-lines { stroke: var(--sw-ink); stroke-width: 1.5; }
 .sw-legend { font-size: .85rem; color: var(--sw-pencil); }
+/* Unit 2: casino table and drawings */
+.sw-casino { background: var(--sw-card); border: 1px solid var(--sw-rule); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.sw-casino button { color: var(--sw-accent); border: 1.5px solid var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .3rem .8rem; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; }
+.sw-casino button[aria-pressed=true] { background: var(--sw-accent); color: var(--sw-card); }
+.sw-casino button:focus-visible, .sw-casino select:focus-visible { outline: 3px solid var(--sw-hl-idea); outline-offset: 2px; }
+.sw-casino button.sw-reset { color: var(--sw-pencil); border-color: var(--sw-rule); font-weight: 500; }
+.sw-casino-games, .sw-casino-rolls { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.sw-casino-label { font-weight: 600; margin-right: .25rem; }
+.sw-casino-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .5rem 1.5rem; margin: .9rem 0; }
+.sw-casino-pick { display: flex; align-items: center; gap: .5rem; margin: 0; }
+.sw-casino select { font: inherit; padding: .25rem .4rem; border: 1px solid var(--sw-rule); border-radius: 4px; background: var(--sw-card); color: var(--sw-ink); }
+.sw-event-tag { font-weight: 700; }
+.sw-faces { display: flex; gap: .3rem; flex-wrap: wrap; grid-column: 1 / -1; }
+.sw-faces[hidden] { display: none; }
+.sw-faces button { padding: .15rem; line-height: 0; border-color: var(--sw-rule); }
+.sw-faces button[aria-pressed=true] { background: var(--sw-hl-idea); border-color: var(--sw-ink); }
+.sw-casino-play { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.sw-recent { display: flex; gap: .3rem; flex-wrap: wrap; align-items: center; min-height: 2rem; }
+.sw-tally table { border-collapse: collapse; margin-top: .75rem; font-variant-numeric: tabular-nums; }
+.sw-tally th, .sw-tally td { padding: .2rem .8rem; border-bottom: 1px solid var(--sw-rule); text-align: right; }
+.sw-tally th[scope=row] { text-align: left; }
+.sw-die-body, .sw-card-body, .sw-coin-body { fill: var(--sw-card); stroke: var(--sw-ink); stroke-width: 2; }
+.sw-pip { fill: var(--sw-ink); }
+.sw-dice-pair { display: inline-flex; gap: 2px; }
+.sw-card-rank { font-size: 10px; font-weight: 700; fill: var(--sw-ink); }
+.sw-card-suit { font-size: 16px; fill: var(--sw-ink); }
+.sw-card-face.sw-red .sw-card-rank, .sw-card-face.sw-red .sw-card-suit { fill: var(--sw-red); }
+.sw-coin-rim { fill: none; stroke: var(--sw-faint); stroke-width: 1; }
+.sw-coin-letter { font-size: 15px; font-weight: 700; fill: var(--sw-ink); }

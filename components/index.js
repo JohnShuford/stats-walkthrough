@@ -15,3 +15,5 @@ export * from './sampling-scene.js';
 export * from './casino.js';
 export * from './counting.js';
 export * from './bayes.js';
+export * from './drawings.js';
+export * from './casino-table.js';
