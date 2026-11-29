@@ -12,3 +12,6 @@ export * from './data-editor.js';
 export * from './concept-card.js';
 export * from './box-plot.js';
 export * from './sampling-scene.js';
+export * from './casino.js';
+export * from './counting.js';
+export * from './bayes.js';
