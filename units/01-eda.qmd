@@ -105,6 +105,12 @@ boxPlot = SW.boxPlot
 
 ```{ojs}
 //| echo: false
+//| output: false
+samplingScene = SW.samplingScene
+```
+
+```{ojs}
+//| echo: false
 T = FileAttachment("01-eda-text.yml").text().then((src) => createText(src, window.jsyaml.load))
 ```
 
@@ -222,3 +228,30 @@ A [box plot]{.hl-def} squeezes the whole dataset into five numbers and flags any
 //| echo: false
 boxPlot(stats, T)
 ```
+
+## Where does data come from? Sampling
+
+::: {.sw-draft}
+We almost never get to measure everyone. Instead we take a [sample]{.hl-def} from the [population]{.hl-def}, and [how we pick that sample decides whether it tells the truth about everyone else.]{.hl} Choose a method to watch it work.
+:::
+
+```{ojs}
+//| echo: false
+samplingScene(T)
+```
+
+::: {.sw-draft}
+**Census:** measure everyone in the population. Not a sample at all.
+
+**Sampling frame:** the actual list you draw your sample from. If someone isn't on the list, they can never be picked, no matter how fair the method is.
+
+**Simple random:** every person has the same chance of being chosen.
+
+**Systematic:** line people up, pick a random start, then take every k-th person.
+
+**Stratified:** split into groups first, then sample randomly within each group.
+
+**Cluster:** split into natural groups, pick some whole groups at random, and include everyone in them.
+
+**Convenience:** take whoever is easiest to reach. [Trap:]{.hl-trap} quick, but the sample can easily misrepresent everyone else ([bias]{.hl-def}).
+:::

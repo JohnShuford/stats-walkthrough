@@ -46,3 +46,23 @@ dialog.sw-dialog .katex-display { overflow-x: auto; overflow-y: hidden; }
 dialog.sw-dialog form button { border: 1.5px solid var(--sw-accent); color: var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .3rem .9rem; font-weight: 600; }
 .sw-boxplot-msg { color: var(--sw-ink); border-left: 3px solid var(--sw-hl-trap); padding-left: .5rem; font-size: .9rem; }
 .sw-boxplot rect.sw-box:focus-visible { outline: none; stroke: var(--sw-ink); stroke-width: 3; }
+.sw-scene-controls { display: flex; gap: .5rem; flex-wrap: wrap; margin: .5rem 0; }
+.sw-scene-controls button { color: var(--sw-accent); border: 1.5px solid var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .3rem .8rem; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; }
+.sw-scene-controls button.sw-on { background: var(--sw-accent); color: var(--sw-card); }
+.sw-scene-controls button:focus-visible { outline: 3px solid var(--sw-hl-idea); outline-offset: 2px; }
+.sw-scene-controls button.sw-reset { color: var(--sw-pencil); border-color: var(--sw-rule); font-weight: 500; }
+.sw-caption { min-height: 3rem; font-size: .95rem; border-left: 3px solid var(--sw-accent); background: var(--sw-accent-bg); padding: .45rem .75rem; border-radius: 0 6px 6px 0; margin: .5rem 0; }
+.sw-scene-svg { display: block; background: var(--sw-card); border: 1px solid var(--sw-rule); border-radius: 8px; }
+.sw-person .sw-head, .sw-person .sw-body { stroke: var(--sw-ink); stroke-width: 1.3; }
+.sw-person[data-group="day"] .sw-head, .sw-person[data-group="day"] .sw-body { fill: var(--sw-card); }
+.sw-person[data-group="night"] .sw-head, .sw-person[data-group="night"] .sw-body { fill: var(--sw-ink); }
+.sw-halo { fill: var(--sw-hl-idea); stroke: var(--sw-ink); stroke-width: 1.5; opacity: 0; }
+.sw-selected .sw-halo { opacity: 1; }
+.sw-order { font-size: 9px; font-weight: 700; fill: var(--sw-ink); }
+.sw-name { font-size: 7px; fill: var(--sw-pencil); opacity: 0; }
+.sw-table { fill: none; stroke: var(--sw-faint); stroke-dasharray: 4 3; stroke-width: 1.5; }
+.sw-table.sw-picked { stroke: var(--sw-ink); stroke-dasharray: none; stroke-width: 3; }
+.sw-table-label { font-size: 10px; fill: var(--sw-pencil); }
+.sw-clipboard { fill: var(--sw-card); stroke: var(--sw-ink); stroke-width: 2; }
+.sw-clipboard-lines { stroke: var(--sw-ink); stroke-width: 1.5; }
+.sw-legend { font-size: .85rem; color: var(--sw-pencil); }

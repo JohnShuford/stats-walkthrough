@@ -11,3 +11,4 @@ export * from './code-tabs.js';
 export * from './data-editor.js';
 export * from './concept-card.js';
 export * from './box-plot.js';
+export * from './sampling-scene.js';

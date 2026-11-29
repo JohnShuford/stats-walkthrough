@@ -154,3 +154,68 @@ test.describe('box plot', () => {
     await expect(page.locator('.sw-boxplot')).toContainText('at least 2');
   });
 });
+
+test.describe('sampling scene', () => {
+  const scene = (page: Page) => page.locator('.sw-scene');
+  async function run(page: Page, method: string) {
+    await scene(page).locator(`button[data-method="${method}"]`).click();
+    await expect(scene(page)).toHaveAttribute('data-done', method, { timeout: 20000 });
+  }
+  const selected = (page: Page) => scene(page).locator('g.sw-person.sw-selected');
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+  });
+
+  test('each method selects the right number', async ({ page }) => {
+    for (const [m, count] of [['census', 48], ['simple_random', 8], ['systematic', 8], ['stratified', 8], ['cluster', 8], ['convenience', 8]] as const) {
+      await run(page, m);
+      await expect(selected(page), m).toHaveCount(count);
+    }
+  });
+
+  test('stratified takes 5 day and 3 night', async ({ page }) => {
+    await run(page, 'stratified');
+    await expect(scene(page).locator('g.sw-person.sw-selected[data-group="day"]')).toHaveCount(5);
+    await expect(scene(page).locator('g.sw-person.sw-selected[data-group="night"]')).toHaveCount(3);
+  });
+
+  test('systematic takes every 6th in name order', async ({ page }) => {
+    await run(page, 'systematic');
+    const pos = (await selected(page).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-pos'))))).sort((a, b) => a - b);
+    expect(pos).toHaveLength(8);
+    expect(pos[0]).toBeGreaterThanOrEqual(1);
+    expect(pos[0]).toBeLessThanOrEqual(6);
+    for (let i = 1; i < pos.length; i++) expect(pos[i] - pos[i - 1]).toBe(6);
+  });
+
+  test('cluster takes exactly two whole tables', async ({ page }) => {
+    await run(page, 'cluster');
+    const tables = await selected(page).evaluateAll((els) => els.map((e) => e.getAttribute('data-table')));
+    const counts = tables.reduce((m: Record<string, number>, t) => ({ ...m, [t!]: (m[t!] ?? 0) + 1 }), {});
+    expect(Object.values(counts)).toEqual([4, 4]);
+  });
+
+  test('convenience caption reports the day-shift count', async ({ page }) => {
+    await run(page, 'convenience');
+    const day = await scene(page).locator('g.sw-person.sw-selected[data-group="day"]').count();
+    await expect(scene(page).locator('.sw-caption')).toContainText(`${day} of 8`);
+  });
+
+  test('buttons work from the keyboard', async ({ page }) => {
+    await scene(page).locator('button[data-method="stratified"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(scene(page)).toHaveAttribute('data-done', 'stratified', { timeout: 20000 });
+  });
+});
+
+test('switching methods mid-run', async ({ page }) => {
+  await open(page);
+  const scene = page.locator('.sw-scene');
+  await scene.locator('button[data-method="cluster"]').click();
+  await scene.locator('button[data-method="census"]').click();
+  await expect(scene).toHaveAttribute('data-done', 'census', { timeout: 30000 });
+  await expect(scene.locator('g.sw-person.sw-selected')).toHaveCount(48);
+  await expect(scene.locator('rect.sw-table.sw-picked')).toHaveCount(0);
+});
