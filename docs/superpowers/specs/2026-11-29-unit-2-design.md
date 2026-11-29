@@ -1,7 +1,7 @@
 # Unit 2 — Probability ("the casino"): Design
 
 **Date:** 2026-11-29
-**Status:** Draft, awaiting Delta's approval
+**Status:** Approved by Delta 2026-11-29
 **Parent spec:** `docs/superpowers/specs/2026-11-25-stats-walkthrough-site-design.md`
 **Builds on:** Unit 1 design (`2026-11-27-unit-1-design.md`): style guide, components, `units/NN-*-text.yml` for component text, draft-text gate.
 **Source:** Delta's sketch (2026-11-29): Venn diagram with clickable regions and an accessible expression list; Rules card with Probability | Counting tabs and an n selector for Total Probability and Bayes; a "casino" of dice, cards, and a casino coin where rolls get recorded.
