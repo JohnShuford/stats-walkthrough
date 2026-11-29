@@ -64,3 +64,65 @@ vennStore = ({id: "A"})
 //| echo: false
 SW.venn(summary, table, T, vennStore)
 ```
+
+## The rules
+
+::: {.sw-draft}
+Every rule below is worked with the events you picked at the table. Change the events and watch the numbers follow.
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+viewof ruleTab = SW.ruleSwitch(T)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+viewof nCoins = SW.nSelector(T)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+viewof probRule = SW.conceptCard({value: "complement", tabs: SW.PROBABILITY_RULES.map((id) => ({id, label: T(`rules.${id}.label`)}))})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+viewof countRule = SW.conceptCard({value: "multiplication_principle", tabs: SW.COUNTING_RULES.map((id) => ({id, label: T(`rules.${id}.label`)}))})
+```
+
+```{ojs}
+//| echo: false
+// The rules card: the Probability | Counting switch with one card showing at a time.
+rulesCard = html`<div class="sw-rules">${viewof ruleTab}${viewof probRule}${viewof countRule}</div>`
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+rulesVisible = {
+  (viewof probRule).hidden = ruleTab !== "probability";
+  (viewof countRule).hidden = ruleTab !== "counting";
+  return ruleTab;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+probPanel = {
+  const label = (ev) => (ev.id === "custom" ? `{${ev.keys.join(", ")}}` : T(`events.${ev.id}`));
+  viewof probRule.setPanel(SW.probabilityPanel(probRule, summary, {A: label(table.A), B: label(table.B), Akeys: table.A.keys, Bkeys: table.B.keys}, T, viewof nCoins, nCoins));
+  return probRule;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+countPanel = { viewof countRule.setPanel(SW.countingPanel(countRule, T)); return countRule; }
+```

@@ -143,3 +143,81 @@ test.describe('venn diagram', () => {
     expect(await shaded(page)).toEqual(['b', 'c']);
   });
 });
+
+test.describe('rules card', () => {
+  const rules = (page: Page) => page.locator('.sw-rules');
+  const ruleTab = async (page: Page, id: string) => rules(page).locator(`.sw-tabs input[value="${id}"]`).locator('..').click();
+  const panel = (page: Page) => rules(page).locator('.sw-panel');
+
+  test('union works with the current events', async ({ page }) => {
+    await open(page);
+    await ruleTab(page, 'union');
+    await expect(panel(page).locator('.sw-worked')).toContainText('4/6');
+  });
+
+  test('conditional gives 2/3 and dims outside B', async ({ page }) => {
+    await open(page);
+    await ruleTab(page, 'conditional');
+    await expect(panel(page).locator('.sw-worked')).toContainText('2/3');
+    await expect(panel(page).locator('.sw-mini-venn .sw-dimmed')).toHaveCount(2);
+  });
+
+  test('conditional on an impossible B is undefined', async ({ page }) => {
+    await open(page);
+    await page.locator('.sw-casino select[data-event="B"]').selectOption('custom');
+    for (const f of ['4', '5', '6']) await page.locator(`.sw-casino [data-faces="B"] button[data-face="${f}"]`).click();
+    await ruleTab(page, 'conditional');
+    await expect(panel(page).locator('.sw-worked')).toContainText('undefined');
+  });
+
+  test('independence check', async ({ page }) => {
+    await open(page);
+    await ruleTab(page, 'multiplication');
+    await expect(panel(page).locator('.sw-verdict')).toHaveAttribute('data-independent', 'false');
+    await page.locator('.sw-casino button[data-game="twoDice"]').click();
+    await page.locator('.sw-casino select[data-event="B"]').selectOption('first6');
+    await expect(panel(page).locator('.sw-verdict')).toHaveAttribute('data-independent', 'true');
+  });
+
+  test('disjoint events show the trap', async ({ page }) => {
+    await open(page);
+    await page.locator('.sw-casino select[data-event="A"]').selectOption('six');
+    await page.locator('.sw-casino select[data-event="B"]').selectOption('le2');
+    await ruleTab(page, 'multiplication');
+    await expect(panel(page).locator('.sw-verdict')).toHaveAttribute('data-independent', 'false');
+    await expect(panel(page).locator('.sw-disjoint-trap')).toBeVisible();
+  });
+
+  test('n selector expands Total Probability and Bayes', async ({ page }) => {
+    await open(page);
+    await ruleTab(page, 'total');
+    await rules(page).locator('select[data-n]').selectOption('3');
+    await expect(panel(page).locator('.sw-expanded')).toHaveAttribute('data-terms', '3');
+    const terms = async () => ((await panel(page).locator('.sw-expanded').getAttribute('data-tex'))!.match(/P\(H\s*\\mid\s*C_/g) ?? []).length;
+    expect(await terms()).toBe(3);
+    await ruleTab(page, 'bayes');
+    await rules(page).locator('select[data-n]').selectOption('5');
+    await expect(panel(page).locator('.sw-expanded')).toHaveAttribute('data-terms', '5');
+    expect(await terms()).toBeGreaterThanOrEqual(5);
+  });
+
+  test('counting: combinations and permutations', async ({ page }) => {
+    await open(page);
+    await rules(page).locator('button[data-ruletab="counting"]').click();
+    await ruleTab(page, 'combinations');
+    await expect(panel(page).locator('.sw-count-result')).toContainText('2,598,960');
+    await ruleTab(page, 'permutations');
+    await expect(panel(page).locator('.sw-count-result')).toContainText('132,600');
+    await panel(page).locator('input[data-count="k"]').fill('2');
+    await expect(panel(page).locator('.sw-count-result')).toContainText('2,652');
+  });
+
+  test('rule tabs switch by keyboard', async ({ page }) => {
+    await open(page);
+    await rules(page).locator('button[data-ruletab="counting"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(rules(page).locator('button[data-ruletab="counting"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(rules(page).locator('.sw-card:not([hidden]) .sw-tabs label').first()).toContainText('Multiplication principle');
+    await expect(rules(page).locator('.sw-card:not([hidden])')).toHaveCount(1);
+  });
+});

@@ -120,3 +120,17 @@ dialog.sw-dialog form button { border: 1.5px solid var(--sw-accent); color: var(
 .sw-venn-show { color: var(--sw-accent); border: 1.5px solid var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .2rem .7rem; font: inherit; font-weight: 600; font-size: .85rem; }
 .sw-mini-venn { display: block; margin: .5rem 0; max-width: 100%; height: auto; }
 @media (max-width: 640px) { .sw-venn-body { grid-template-columns: minmax(0, 1fr); } }
+/* Unit 2: rules card */
+.sw-rule-switch { display: flex; gap: .5rem; margin: 1rem 0 .25rem; }
+.sw-rule-switch button, .sw-n-selector select { color: var(--sw-accent); border: 1.5px solid var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .3rem .9rem; font: inherit; font-weight: 600; }
+.sw-rule-switch button[aria-pressed=true] { background: var(--sw-accent); color: var(--sw-card); }
+.sw-rule-switch button:focus-visible { outline: 3px solid var(--sw-hl-idea); outline-offset: 2px; }
+.sw-n-selector { display: inline-flex; gap: .5rem; align-items: center; font-weight: 600; margin: .5rem 0; }
+.sw-n-selector select { padding: .15rem .4rem; }
+.sw-verdict { font-weight: 600; }
+.sw-mini-pair { display: flex; gap: 1rem; flex-wrap: wrap; }
+.sw-count-inputs { display: flex; gap: 1rem; flex-wrap: wrap; margin: .5rem 0; }
+.sw-count-input { display: inline-flex; gap: .4rem; align-items: center; font-weight: 600; }
+.sw-count-input input { width: 5rem; font: inherit; padding: .2rem .4rem; border: 1px solid var(--sw-rule); border-radius: 4px; background: var(--sw-card); color: var(--sw-ink); }
+.sw-count-result { color: var(--sw-accent); }
+.sw-rules .sw-card[hidden] { display: none; }

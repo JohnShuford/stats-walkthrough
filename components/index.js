@@ -18,3 +18,4 @@ export * from './bayes.js';
 export * from './drawings.js';
 export * from './casino-table.js';
 export * from './venn.js';
+export * from './rules.js';

@@ -65,3 +65,66 @@ venn:
     AorB: "Union (A or B, or both)"
     neither: "Neither A nor B, which equals (A ∪ B)′ by De Morgan's law"
     notboth: "Not both, which equals (A ∩ B)′ by De Morgan's law"
+
+rules:
+  tabs: "Rule type"
+  tab_probability: "Probability"
+  tab_counting: "Counting"
+  general: "General rule"
+  with_yours: "With your events (A = {a}, B = {b})"
+  try_it: "Try it yourself"
+  n_label: "Coins in the dealer's pouch (n):"
+  count_n: "n"
+  count_k: "k"
+  complement:
+    label: "Complement"
+    definition: "DRAFT The [complement]{.hl-def} of A, written A′, is everything in the sample space that is not in A. Something either happens or it doesn't, so the two chances add to 1."
+  union:
+    label: "Union"
+    definition: "DRAFT The [union]{.hl-def} A ∪ B means A happens, B happens, or both do."
+    trap: "DRAFT [Trap:]{.hl-trap} adding P(A) and P(B) counts the overlap twice. Subtract P(A ∩ B) once to fix it."
+  conditional:
+    label: "Conditional probability"
+    definition: "DRAFT [Conditional probability]{.hl-def} P(A | B) is the chance of A once you know B happened."
+    shrink: "DRAFT Knowing B happened [shrinks the world to B]{.hl}: only the outcomes inside B are still possible, so you count A's share of them."
+    trap: "DRAFT [Trap:]{.hl-trap} P(A | B) and P(B | A) are different questions with different answers."
+    undefined: "P(A | B) is undefined here: B has no outcomes, so it never happens."
+  multiplication:
+    label: "Multiplication"
+    definition: "DRAFT The chance that both A and B happen is the chance of B times the chance of A once B has happened."
+    check: "DRAFT Two events are [independent]{.hl-def} when knowing one happened doesn't change the chance of the other. Check: does P(A)·P(B) equal P(A ∩ B)?"
+    independent: "DRAFT They match, so A and B are **independent**."
+    not_independent: "DRAFT They don't match, so A and B are **not independent**: knowing one changes the chance of the other."
+    disjoint_trap: "DRAFT [Trap:]{.hl-trap} these events are [disjoint]{.hl-def} (they can't both happen), and that makes them dependent, not independent: if one happens, the other's chance drops to zero."
+  demorgan:
+    label: "De Morgan's laws"
+    definition: "DRAFT [De Morgan's laws]{.hl-def}: \"not (A or B)\" is the same as \"not A and not B,\" and \"not (A and B)\" is the same as \"not A or not B.\""
+    pictures: "Left: (A ∪ B)′ = A′ ∩ B′. Right: (A ∩ B)′ = A′ ∪ B′."
+  total:
+    label: "Law of Total Probability"
+    definition: "DRAFT When the possibilities split into separate cases (which coin the dealer picked), the [Law of Total Probability]{.hl-def} adds up each case's chance, weighted by how likely that case is."
+    see_coin: "DRAFT See it with real numbers in the casino coin section below: the n here is the number of coins in the dealer's pouch."
+  bayes:
+    label: "Bayes' theorem"
+    definition: "DRAFT [Bayes' theorem]{.hl-def} runs the reasoning backwards: given what you saw (heads), how likely is each case (each coin)? [It turns evidence into updated beliefs.]{.hl}"
+    see_coin: "DRAFT Flip the casino coin below to watch Bayes update the chances for each coin."
+  multiplication_principle:
+    label: "Multiplication principle"
+    definition: "DRAFT If one step can go n₁ ways and the next n₂ ways, the two together can go n₁ × n₂ ways."
+    example: "DRAFT Two dice: 6 × 6 = 36 possible pairs, which is why the two-dice table has 36 outcomes."
+  permutations:
+    label: "Permutations"
+    definition: "DRAFT A [permutation]{.hl-def} is an arrangement where order matters: dealing ace-king-queen is different from queen-king-ace."
+    example: "DRAFT Ways to deal 3 cards in order from a 52-card deck: 52 × 51 × 50."
+  combinations:
+    label: "Combinations"
+    definition: "DRAFT A [combination]{.hl-def} is a selection where order doesn't matter: a poker hand is the same hand however it was dealt."
+    example: "DRAFT Number of different 5-card poker hands: 52 choose 5."
+  replacement:
+    label: "With vs. without replacement"
+    definition: "DRAFT [With replacement]{.hl-def}, each item goes back before the next draw, so every draw has all n choices. Without replacement, the choices shrink by one each time."
+    example: "DRAFT The casino table draws cards with replacement, so every draw is from a full deck."
+
+card:
+  copy: "Copy"
+  copied: "Copied"
