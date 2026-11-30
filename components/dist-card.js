@@ -76,6 +76,23 @@ export function distPanel(id, T, opts = {}) {
     ariaLabel: T('chart.view_label'), onChange: (v) => { st.view = v; update(); },
   });
   const xInput = discrete ? h('input', { type: 'number', step: '1', 'data-x-input': '', value: String(st.x) }) : null;
+  const r4 = (v) => Math.round(v * 1e4) / 1e4;
+  const boundInputs = discrete ? null : ['a', 'b'].map((which) => {
+    const el = h('input', { type: 'number', step: 'any', 'data-bound': which, value: String(st[which]), 'aria-label': T(`chart.handle_${which}`) });
+    el.addEventListener('input', () => { if (el.value !== '' && Number.isFinite(Number(el.value))) setBound(which, Number(el.value), false); });
+    return el;
+  });
+  /** Move bound a or b, clamped to the display range and never past the other bound. */
+  function setBound(which, v, writeBack = true) {
+    const { lo, hi } = displayRange(id, st.params);
+    v = r4(Math.max(lo, Math.min(hi, v)));
+    if (which === 'a') st.a = Math.min(v, st.b); else st.b = Math.max(v, st.a);
+    syncBounds(writeBack ? null : which);
+    update();
+  }
+  function syncBounds(skip) {
+    boundInputs.forEach((el, i) => { const which = i ? 'b' : 'a'; if (which !== skip || Number(el.value) !== st[which]) el.value = String(st[which]); });
+  }
   if (xInput) xInput.addEventListener('input', () => { const v = Number(xInput.value); if (xInput.value !== '' && Number.isInteger(v)) { st.x = v; clampSelection(false); update(); } });
 
   const chartBox = h('div', { class: 'sw-dist-chart' });
@@ -86,7 +103,13 @@ export function distPanel(id, T, opts = {}) {
   const codeBox = h('div');
 
   function clampSelection(writeBack = true) {
-    if (!discrete) return;
+    if (!discrete) {
+      const { lo, hi } = displayRange(id, st.params);
+      st.a = r4(Math.max(lo, Math.min(hi, st.a)));
+      st.b = r4(Math.max(st.a, Math.min(hi, st.b)));
+      if (boundInputs) syncBounds(null);
+      return;
+    }
     const { lo, hi } = displayRange(id, st.params);
     const before = st.x;
     st.x = Math.max(lo, Math.min(hi, st.x));
@@ -110,18 +133,27 @@ export function distPanel(id, T, opts = {}) {
       const sum = terms.length <= 6 ? terms.join(' + ') : String.raw`f(${lo}) + f(${lo + 1}) + \cdots + f(${x})`;
       return { v, src: String.raw`P(X \le ${x}) = ${sum} = ${fmt(v)}` };
     }
-    return { v: NaN, src: '' };
+    const { a, b } = st;
+    if (a === b) return { v: 0, src: String.raw`P(X = ${fmt(a)}) = 0` };
+    const Fa = D.cdf(a, p), Fb = D.cdf(b, p);
+    const v = Math.max(0, Fb - Fa);
+    return { v, src: String.raw`\begin{aligned} P(${fmt(a)} \le X \le ${fmt(b)}) &= F(${fmt(b)}) - F(${fmt(a)}) \\ &= ${fmt(Fb)} - ${fmt(Fa)} = ${fmt(v)} \end{aligned}` };
   }
 
   function update() {
     const p = st.params;
     const range = displayRange(id, p);
-    const focusedX = document.activeElement && root.contains(document.activeElement) ? document.activeElement.getAttribute('data-x') : null;
+    const act = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
+    const focusedX = act ? act.getAttribute('data-x') : null;
+    const focusedHandle = act ? act.getAttribute('data-handle') : null;
     chartBox.replaceChildren(distChart(id, p, {
       view: st.view, x: st.x, a: st.a, b: st.b, sim: st.sim,
       onSelect: (x) => { st.x = x; clampSelection(); update(); },
+      onBounds: (which, v) => setBound(which, v),
     }, T));
     if (focusedX != null) { const bar = chartBox.querySelector(`[data-x="${st.x}"]`); if (bar) bar.focus(); }
+    if (focusedHandle) chartBox.querySelector(`[data-handle="${focusedHandle}"]`).focus();
+    if (!discrete) pointBox.replaceChildren(...(st.a === st.b ? [pointTrap] : []));
     capped.hidden = !range.truncated;
     if (range.truncated) capped.textContent = T('chart.capped', { x: range.hi, p: fmt(1 - D.cdf(range.hi, p)) });
     const { v, src } = workedProbability();
@@ -144,18 +176,24 @@ export function distPanel(id, T, opts = {}) {
     root.dispatchEvent(new Event('input')); // does not bubble
   }
 
-  const trap = id === 'geometric' || id === 'negbinom' ? h('p', { class: 'sw-trap sw-trap-trials' }, rich(T('traps.trials'))) : null;
-  root.append(
+  const TRAPS = { geometric: 'trials', negbinom: 'trials', beta: 'density', exp: 'rate' };
+  const trap = TRAPS[id] ? h('p', { class: `sw-trap sw-trap-${TRAPS[id]}` }, rich(T(`traps.${TRAPS[id]}`))) : null;
+  const pointTrap = h('p', { class: 'sw-trap sw-point-trap' }, rich(T('traps.point')));
+  const pointBox = h('div');
+  root.append(...[
     h('h3', {}, T(`dist.${id}.name`), ' ', tex(D.notation)),
     h('p', { class: 'sw-dist-story' }, rich(T(`dist.${id}.story`))),
     h('div', { class: 'sw-dist-params' }, ...controls),
-    h('div', { class: 'sw-dist-view' }, viewToggle, xInput ? h('label', { class: 'sw-dist-x' }, T('chart.x_label'), ' ', xInput) : null),
-    chartBox, capped, probBox, trap, factsBox,
+    h('div', { class: 'sw-dist-view' }, viewToggle,
+      xInput ? h('label', { class: 'sw-dist-x' }, T('chart.x_label'), ' ', xInput) : null,
+      boundInputs ? h('label', { class: 'sw-dist-x' }, T('chart.a_label'), ' ', boundInputs[0]) : null,
+      boundInputs ? h('label', { class: 'sw-dist-x' }, T('chart.b_label'), ' ', boundInputs[1]) : null),
+    chartBox, capped, probBox, discrete ? null : pointBox, trap, factsBox,
     h('details', {}, h('summary', {}, T('card.show_math')), mathBox),
     h('details', {}, h('summary', {}, T('card.go_deeper')), h('p', {}, rich(T(`dist.${id}.deeper`)))),
     h('p', {}, h('b', {}, T('card.try_it')), ' ', h('span', { class: 'sw-note' }, `(${T('card.try_it_note')})`)),
     codeBox,
-  );
+  ].filter((x) => x != null));
   clampSelection();
   update();
   return root;

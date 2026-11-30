@@ -99,6 +99,11 @@ chart:
   cdf_axis: "P(X ≤ x)"
   density_axis: "density"
   x_label: "x ="
+  a_label: "a ="
+  b_label: "b ="
+  handle_a: "lower bound a"
+  handle_b: "upper bound b"
+  clipped: "The curve keeps rising past the top of the chart here."
   bar_label: "x = {x}: {p}"
   mean: "mean"
   sd_band: "mean ± 1 standard deviation"
@@ -122,6 +127,9 @@ facts:
   no_closed_form: "DRAFT No short formula: add up the PMF (or use the R and Python below)."
 
 traps:
+  point: "DRAFT [Trap:]{.hl-trap} with a = b the shaded area has no width, so $P(X = a) = 0$. For a continuous variable, any single exact value has probability zero; only ranges have probability."
+  density: "DRAFT [Trap:]{.hl-trap} the height of a PDF is a density, not a probability, and it can be bigger than 1. Only the area under the curve is a probability."
+  rate: "DRAFT [Trap:]{.hl-trap} R's `pexp` takes the rate λ, but SciPy's `expon` takes the scale 1/λ. Mix them up and your mean is off by a factor of λ²."
   trials: "DRAFT [Trap:]{.hl-trap} this page counts **trials**, including the success. R's `dgeom` and `dnbinom` and SciPy's `nbinom` count **failures** before it, so shift x by one (or by r)."
 
 card:

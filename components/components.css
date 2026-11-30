@@ -192,3 +192,14 @@ dialog.sw-dialog form button { border: 1.5px solid var(--sw-accent); color: var(
 .sw-strip-card .sw-bar-rect { cursor: default; }
 .sw-strip-value { margin: 0; color: var(--sw-accent); overflow-x: auto; }
 @media (max-width: 640px) { .sw-strip-cards { grid-template-columns: minmax(0, 1fr); } .sw-dist-param { grid-template-columns: minmax(0, 1fr) 5rem; } .sw-dist-param-name { grid-column: 1 / -1; } }
+.sw-curve { fill: none; stroke: var(--sw-accent); stroke-width: 2.5; }
+.sw-area { fill: var(--sw-hl-idea); stroke: var(--sw-ink); stroke-width: 1; opacity: .85; }
+.sw-cdf-guide { stroke: var(--sw-ink); stroke-dasharray: 3 3; }
+.sw-cdf-rise { fill: var(--sw-hl-idea); stroke: var(--sw-ink); }
+.sw-clip-marker { font-size: 16px; font-weight: 700; fill: var(--sw-ink); }
+.sw-handle { cursor: ew-resize; touch-action: none; }
+.sw-handle line { stroke: var(--sw-ink); stroke-width: 1.5; }
+.sw-handle circle { fill: var(--sw-card); stroke: var(--sw-ink); stroke-width: 2; }
+.sw-handle text { font-size: 12px; font-weight: 700; fill: var(--sw-ink); }
+.sw-handle:focus { outline: none; }
+.sw-handle:focus circle { fill: var(--sw-hl-idea); stroke-width: 3; }

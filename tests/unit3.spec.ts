@@ -122,6 +122,13 @@ test.describe('discrete card', () => {
   });
 });
 
+test('no stray "null" text in any panel', async ({ page }) => {
+  await open(page);
+  for (const id of ['binomial', 'poisson']) { await choose(page, id); expect(await panel(page).innerText()).not.toMatch(/\bnull\b/); }
+  await dists(page).locator('button[data-toggle="continuous"]').click();
+  for (const id of ['unif', 'chisq']) { await choose(page, id); expect(await panel(page).innerText()).not.toMatch(/\bnull\b/); }
+});
+
 test.describe('PMF / CDF strip', () => {
   test('lights one bar and a running total, following the panel', async ({ page }) => {
     await open(page);
@@ -132,5 +139,118 @@ test.describe('PMF / CDF strip', () => {
     await expect(strip.locator('[data-strip="pmf"] [data-lit]')).toHaveAttribute('data-x', '5');
     await expect(strip.locator('[data-strip="cdf"] [data-lit]')).toHaveCount(5);
     await expect(strip.locator('[data-strip="cdf"]')).toContainText('0.5981');
+  });
+});
+
+test.describe('continuous card', () => {
+  const toContinuous = async (page: Page) => {
+    await dists(page).locator('button[data-toggle="continuous"]').click();
+    await expect(dists(page).locator('.sw-card:not([hidden]) .sw-dist-panel[data-dist="unif"]')).toBeVisible();
+  };
+  const bound = (page: Page, which: string) => panel(page).locator(`input[data-bound="${which}"]`);
+
+  test('switching to Continuous selects Uniform with P(2 ≤ X ≤ 5) = 0.3', async ({ page }) => {
+    const errors = await open(page);
+    await toContinuous(page);
+    expect(r4(await value(prob(page)))).toBe(0.3);
+    await expect(panel(page).locator('.sw-dist-chart [data-curve]')).toHaveCount(1);
+    await expect(panel(page).locator('.sw-dist-chart [data-area]')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  const DEFAULTS: [string, number, number, number][] = [
+    ['unif', 0.3, 5, 8.3333], ['exp', 0.3834, 2, 4], ['chisq', 0.5366, 4, 8], ['beta', 0.4656, 0.2857, 0.0255], ['weibull', 0.5429, 9.0275, 37.569],
+  ];
+  for (const [id, p, m, v] of DEFAULTS) test(`${id} defaults match R`, async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await choose(page, id);
+    expect(r4(await value(prob(page)))).toBe(p);
+    expect(r4(await value(fact(page, 'mean')))).toBe(m);
+    expect(r4(await value(fact(page, 'variance')))).toBe(v);
+  });
+
+  test('beta: a density above 1, with the trap', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await choose(page, 'beta');
+    await expect(panel(page).locator('.sw-trap-density')).toBeVisible();
+    expect(Number(await panel(page).locator('.sw-dist-chart svg').getAttribute('data-ytop'))).toBeGreaterThan(2.4576);
+  });
+
+  test('exponential λ = 1 gives 0.3181, with the rate trap', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await choose(page, 'exp');
+    await expect(panel(page).locator('.sw-trap-rate')).toBeVisible();
+    await setParam(page, 'lambda', '1');
+    expect(r4(await value(prob(page)))).toBe(0.3181);
+  });
+
+  test('a = b gives probability 0 and the point trap', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await expect(panel(page).locator('.sw-point-trap')).toHaveCount(0);
+    await bound(page, 'a').fill('4');
+    await bound(page, 'b').fill('4');
+    expect(await value(prob(page))).toBe(0);
+    await expect(panel(page).locator('.sw-point-trap')).toBeVisible();
+  });
+
+  test('handle a cannot pass b', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await panel(page).locator('[data-handle="a"]').focus();
+    for (let i = 0; i < 100; i++) await page.keyboard.press('ArrowRight');
+    await expect(panel(page).locator('[data-handle="a"]')).toBeFocused();
+    const a = Number(await panel(page).locator('[data-handle="a"]').getAttribute('aria-valuenow'));
+    const b = Number(await panel(page).locator('[data-handle="b"]').getAttribute('aria-valuenow'));
+    expect(a).toBe(b);
+    await expect(bound(page, 'a')).toHaveValue(String(b));
+  });
+
+  test('dragging handle b with the pointer moves it', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    const handle = panel(page).locator('[data-handle="b"] circle');
+    await handle.scrollIntoViewIfNeeded();
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.up();
+    expect(Number(await bound(page, 'b').inputValue())).toBeGreaterThan(5);
+  });
+
+  test('exploding density shows the clip marker', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await choose(page, 'beta');
+    await expect(panel(page).locator('.sw-clip-marker')).toHaveCount(0);
+    await setParam(page, 'alpha', '0.5');
+    await expect(panel(page).locator('.sw-clip-marker')).toHaveCount(1);
+    expect(await panel(page).innerText()).not.toContain('NaN');
+  });
+
+  test('CDF view shows the same probability as the PDF view', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await choose(page, 'chisq');
+    const pdf = await value(prob(page));
+    await panel(page).locator('button[data-toggle="cdf"]').click();
+    await expect(panel(page).locator('button[data-toggle="cdf"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await value(prob(page))).toBe(pdf);
+    await expect(panel(page).locator('.sw-dist-chart [data-cdf-rise]')).toHaveCount(1);
+  });
+
+  test('keyboard reaches both handles and the bound inputs', async ({ page }) => {
+    await open(page);
+    await toContinuous(page);
+    await panel(page).locator('[data-handle="b"]').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(bound(page, 'b')).toHaveValue('4.9');
+    await bound(page, 'a').focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(panel(page).locator('[data-handle="b"]')).not.toBeFocused();
   });
 });
