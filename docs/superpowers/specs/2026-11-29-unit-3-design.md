@@ -1,7 +1,7 @@
 # Unit 3 — Random Variables & Distributions: Design
 
 **Date:** 2026-11-29
-**Status:** Draft for Delta's approval
+**Status:** Approved by Delta 2026-11-29
 **Parent spec:** `docs/superpowers/specs/2026-11-25-stats-walkthrough-site-design.md`
 **Builds on:** Unit 1 design (style guide, concept card, code tabs, text YAML, draft gate) and Unit 2 design (casino drawings, tally idea, Probability | Counting switch pattern).
 **Source:** Delta's sketch (2026-11-29): a PMF ("one bar") vs CDF ("running total") strip; a Discrete | Continuous card with a distribution list on the left; a panel with the chart, parameter sliders (e.g. Geo(p) with a p slider), the situation, support, PMF, mean, variance, and a code bar. Continuous list from Delta: Uniform, Exponential, Chi-square, Beta, Weibull.
