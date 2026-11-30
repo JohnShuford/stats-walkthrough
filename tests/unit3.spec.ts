@@ -344,3 +344,35 @@ test('Unit 3 has no horizontal scroll at 390px', async ({ page }) => {
   await expect(dists(page).locator('.sw-card:not([hidden]) .sw-dist-panel[data-dist="unif"]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test.describe('typing into number boxes', () => {
+  const typeInto = async (page: Page, loc: ReturnType<Page['locator']>, text: string) => {
+    await loc.click();
+    await loc.press('ControlOrMeta+a');
+    await loc.press('Backspace');
+    await page.keyboard.type(text, { delay: 30 });
+  };
+  test('typing 0.3 into geometric p gives 0.3, not a clamped mash-up', async ({ page }) => {
+    await open(page);
+    const box = panel(page).locator('[data-param="p"] input[type=number]');
+    await typeInto(page, box, '0.3');
+    await expect(box).toHaveValue('0.3');
+    expect(r4(await value(prob(page)))).toBe(0.147);
+  });
+  test('typing 10 into the upper bound b gives 10', async ({ page }) => {
+    await open(page);
+    await dists(page).locator('button[data-toggle="continuous"]').click();
+    await expect(dists(page).locator('.sw-card:not([hidden]) .sw-dist-panel[data-dist="unif"]')).toBeVisible();
+    const box = panel(page).locator('input[data-bound="b"]');
+    await typeInto(page, box, '10');
+    await expect(box).toHaveValue('10');
+    expect(r4(await value(prob(page)))).toBe(0.8);
+  });
+  test('an out-of-range value is clamped when you leave the box', async ({ page }) => {
+    await open(page);
+    const box = panel(page).locator('[data-param="p"] input[type=number]');
+    await typeInto(page, box, '0.01');
+    await box.press('Tab');
+    await expect(box).toHaveValue('0.05');
+  });
+});

@@ -46,11 +46,24 @@ const WORKED = {
 function paramControl(def, id, value, T, onValue) {
   const range = h('input', { type: 'range', min: String(def.min), max: String(def.max), step: String(def.step), value: String(value), 'aria-label': T(`params.${id}.${def.name}`) });
   const number = h('input', { type: 'number', min: String(def.min), max: String(def.max), step: 'any', value: String(value), 'aria-label': T(`params.${id}.${def.name}`) });
+  // While typing, only in-range values apply and the box is never rewritten under the cursor
+  // (typing "0.3" must not become "0.053"); leaving the box clamps and writes back.
+  let current = value;
   range.addEventListener('input', () => onValue(Number(range.value)));
-  number.addEventListener('input', () => { if (number.value !== '' && Number.isFinite(Number(number.value))) onValue(Number(number.value)); });
+  number.addEventListener('input', () => {
+    const v = Number(number.value);
+    if (number.value !== '' && Number.isFinite(v) && v >= def.min && v <= def.max) onValue(v);
+  });
+  number.addEventListener('change', () => {
+    const v = Number(number.value);
+    // Re-render only if leaving the box changes something; a re-render here would eat the click
+    // that moved focus away (e.g. on Copy).
+    if (number.value !== '' && Number.isFinite(v) && v !== current) onValue(v);
+    number.value = String(current);
+  });
   const el = h('div', { class: 'sw-dist-param', 'data-param': def.name },
     h('span', { class: 'sw-dist-param-name' }, tex(def.tex), ' ', T(`params.${id}.${def.name}`)), range, number);
-  el.set = (v) => { range.value = String(v); if (Number(number.value) !== v) number.value = String(v); };
+  el.set = (v) => { current = v; range.value = String(v); if (document.activeElement !== number && Number(number.value) !== v) number.value = String(v); };
   return el;
 }
 
@@ -79,7 +92,16 @@ export function distPanel(id, T, opts = {}) {
   const r4 = (v) => Math.round(v * 1e4) / 1e4;
   const boundInputs = discrete ? null : ['a', 'b'].map((which) => {
     const el = h('input', { type: 'number', step: 'any', 'data-bound': which, value: String(st[which]), 'aria-label': T(`chart.handle_${which}`) });
-    el.addEventListener('input', () => { if (el.value !== '' && Number.isFinite(Number(el.value))) setBound(which, Number(el.value), false); });
+    el.addEventListener('input', () => {
+      const v = Number(el.value), { lo, hi } = displayRange(id, st.params);
+      const ordered = which === 'a' ? v <= st.b : v >= st.a;
+      if (el.value !== '' && Number.isFinite(v) && v >= lo && v <= hi && ordered) setBound(which, v, false);
+    });
+    el.addEventListener('change', () => {
+      const v = Number(el.value);
+      if (el.value !== '' && Number.isFinite(v) && v !== st[which]) setBound(which, v, true);
+      else el.value = String(st[which]);
+    });
     return el;
   });
   /** Move bound a or b, clamped to the display range and never past the other bound. */
@@ -93,7 +115,17 @@ export function distPanel(id, T, opts = {}) {
   function syncBounds(skip) {
     boundInputs.forEach((el, i) => { const which = i ? 'b' : 'a'; if (which !== skip || Number(el.value) !== st[which]) el.value = String(st[which]); });
   }
-  if (xInput) xInput.addEventListener('input', () => { const v = Number(xInput.value); if (xInput.value !== '' && Number.isInteger(v)) { st.x = v; clampSelection(false); update(); } });
+  if (xInput) {
+    xInput.addEventListener('input', () => {
+      const v = Number(xInput.value), { lo, hi } = displayRange(id, st.params);
+      if (xInput.value !== '' && Number.isInteger(v) && v >= lo && v <= hi) { st.x = v; update(); }
+    });
+    xInput.addEventListener('change', () => {
+      const v = Number(xInput.value);
+      if (xInput.value !== '' && Number.isFinite(v) && Math.round(v) !== st.x) { st.x = Math.round(v); clampSelection(); update(); }
+      else xInput.value = String(st.x);
+    });
+  }
 
   const chartBox = h('div', { class: 'sw-dist-chart' });
   const capped = h('p', { class: 'sw-dist-capped sw-note' });
