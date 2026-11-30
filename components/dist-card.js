@@ -1,0 +1,204 @@
+// The Unit 3 distribution panel (fills a concept card) and the PMF / CDF strip.
+// The panel owns its parameters, selection, and view, so dragging redraws without an OJS round trip.
+// It never lets an `input` event bubble: it sits inside a concept card, an OJS viewof, and a bubbling
+// input would make OJS rebuild the panel (see the Unit 2 counting-panel fix).
+import { DISTRIBUTIONS, defaultParams, fixParams, displayRange } from './distributions.js';
+import { distSnippets } from './dist-snippets.js';
+import { distChart, s } from './dist-chart.js';
+import { toggleGroup } from './toggle-group.js';
+import { codeTabs } from './code-tabs.js';
+import { tex, rich } from './dom.js';
+import { fmt } from './format.js';
+
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) (k === 'class' ? (e.className = v) : e.setAttribute(k, v));
+  e.append(...kids.filter((x) => x != null));
+  return e;
+};
+/** Parameter values in formulas: integers as-is, others to 4 decimals. */
+const pv = (v) => (Number.isInteger(v) ? String(v) : fmt(v));
+
+const SUPPORT = {
+  bernoulli: () => String.raw`x \in \{0, 1\}`,
+  binomial: ({ n }) => String.raw`x = 0, 1, \dots, ${n}`,
+  geometric: () => String.raw`x = 1, 2, 3, \dots`,
+  negbinom: ({ r }) => String.raw`x = ${r}, ${r + 1}, ${r + 2}, \dots`,
+  poisson: () => String.raw`x = 0, 1, 2, \dots`,
+  dunif: ({ a, b }) => String.raw`x = ${a}, ${a + 1}, \dots, ${b}`,
+  unif: ({ a, b }) => String.raw`${pv(a)} \le x \le ${pv(b)}`,
+  exp: () => String.raw`x \ge 0`,
+  chisq: () => String.raw`x \ge 0`,
+  beta: () => String.raw`0 \le x \le 1`,
+  weibull: () => String.raw`x \ge 0`,
+};
+
+/** The PMF at x with the current numbers substituted (no "= value"). */
+const WORKED = {
+  bernoulli: ({ p }, x) => String.raw`${pv(p)}^{${x}}(1 - ${pv(p)})^{${1 - x}}`,
+  binomial: ({ n, p }, x) => String.raw`\binom{${n}}{${x}}(${pv(p)})^{${x}}(1 - ${pv(p)})^{${n - x}}`,
+  geometric: ({ p }, x) => String.raw`(1 - ${pv(p)})^{${x - 1}}(${pv(p)})`,
+  negbinom: ({ r, p }, x) => String.raw`\binom{${x - 1}}{${r - 1}}(${pv(p)})^{${r}}(1 - ${pv(p)})^{${x - r}}`,
+  poisson: ({ lambda }, x) => String.raw`\frac{e^{-${pv(lambda)}}\,${pv(lambda)}^{${x}}}{${x}!}`,
+  dunif: ({ a, b }) => String.raw`\frac{1}{${b} - ${a} + 1}`,
+};
+
+function paramControl(def, id, value, T, onValue) {
+  const range = h('input', { type: 'range', min: String(def.min), max: String(def.max), step: String(def.step), value: String(value), 'aria-label': T(`params.${id}.${def.name}`) });
+  const number = h('input', { type: 'number', min: String(def.min), max: String(def.max), step: 'any', value: String(value), 'aria-label': T(`params.${id}.${def.name}`) });
+  range.addEventListener('input', () => onValue(Number(range.value)));
+  number.addEventListener('input', () => { if (number.value !== '' && Number.isFinite(Number(number.value))) onValue(Number(number.value)); });
+  const el = h('div', { class: 'sw-dist-param', 'data-param': def.name },
+    h('span', { class: 'sw-dist-param-name' }, tex(def.tex), ' ', T(`params.${id}.${def.name}`)), range, number);
+  el.set = (v) => { range.value = String(v); if (Number(number.value) !== v) number.value = String(v); };
+  return el;
+}
+
+/** One distribution's panel. opts.onChange(value) is called on every change. */
+export function distPanel(id, T, opts = {}) {
+  const D = DISTRIBUTIONS[id];
+  const discrete = D.kind === 'discrete';
+  const st = { params: defaultParams(id), view: 'density', sim: [] };
+  if (discrete) st.x = D.defaultSelection; else [st.a, st.b] = D.defaultSelection;
+
+  const root = h('div', { class: 'sw-dist-panel', 'data-dist': id });
+  root.addEventListener('input', (e) => { if (e.target !== root) e.stopPropagation(); });
+
+  const controls = D.params.map((def) => paramControl(def, id, st.params[def.name], T, (v) => {
+    st.params = fixParams(id, { ...st.params, [def.name]: v }, def.name);
+    controls.forEach((c, i) => c.set(st.params[D.params[i].name]));
+    st.sim = [];
+    clampSelection();
+    update();
+  }));
+  const viewToggle = toggleGroup({
+    ids: ['density', 'cdf'], labels: [T(discrete ? 'chart.pmf' : 'chart.pdf'), T('chart.cdf')], value: 'density',
+    ariaLabel: T('chart.view_label'), onChange: (v) => { st.view = v; update(); },
+  });
+  const xInput = discrete ? h('input', { type: 'number', step: '1', 'data-x-input': '', value: String(st.x) }) : null;
+  if (xInput) xInput.addEventListener('input', () => { const v = Number(xInput.value); if (xInput.value !== '' && Number.isInteger(v)) { st.x = v; clampSelection(false); update(); } });
+
+  const chartBox = h('div', { class: 'sw-dist-chart' });
+  const capped = h('p', { class: 'sw-dist-capped sw-note' });
+  const probBox = h('div', { class: 'sw-dist-prob' });
+  const factsBox = h('dl', { class: 'sw-dist-facts' });
+  const mathBox = h('div');
+  const codeBox = h('div');
+
+  function clampSelection(writeBack = true) {
+    if (!discrete) return;
+    const { lo, hi } = displayRange(id, st.params);
+    const before = st.x;
+    st.x = Math.max(lo, Math.min(hi, st.x));
+    if (writeBack || st.x !== before) xInput.value = String(st.x);
+    xInput.min = String(lo);
+    xInput.max = String(hi);
+  }
+
+  function workedProbability() {
+    const p = st.params;
+    if (discrete) {
+      const x = st.x;
+      if (st.view === 'density') {
+        const v = D.density(x, p);
+        return { v, src: String.raw`P(X = ${x}) = ${WORKED[id](p, x)} = ${fmt(v)}` };
+      }
+      const { lo } = D.support(p);
+      const v = D.cdf(x, p);
+      const terms = [];
+      for (let k = lo; k <= x; k++) terms.push(fmt(D.density(k, p)));
+      const sum = terms.length <= 6 ? terms.join(' + ') : String.raw`f(${lo}) + f(${lo + 1}) + \cdots + f(${x})`;
+      return { v, src: String.raw`P(X \le ${x}) = ${sum} = ${fmt(v)}` };
+    }
+    return { v: NaN, src: '' };
+  }
+
+  function update() {
+    const p = st.params;
+    const range = displayRange(id, p);
+    const focusedX = document.activeElement && root.contains(document.activeElement) ? document.activeElement.getAttribute('data-x') : null;
+    chartBox.replaceChildren(distChart(id, p, {
+      view: st.view, x: st.x, a: st.a, b: st.b, sim: st.sim,
+      onSelect: (x) => { st.x = x; clampSelection(); update(); },
+    }, T));
+    if (focusedX != null) { const bar = chartBox.querySelector(`[data-x="${st.x}"]`); if (bar) bar.focus(); }
+    capped.hidden = !range.truncated;
+    if (range.truncated) capped.textContent = T('chart.capped', { x: range.hi, p: fmt(1 - D.cdf(range.hi, p)) });
+    const { v, src } = workedProbability();
+    probBox.dataset.value = String(v);
+    probBox.replaceChildren(tex(src, true));
+    const mean = D.mean(p), variance = D.variance(p);
+    factsBox.replaceChildren(
+      h('dt', {}, T('facts.situation')), h('dd', { 'data-fact': 'situation' }, rich(T(`dist.${id}.situation`))),
+      h('dt', {}, T('facts.support')), h('dd', { 'data-fact': 'support' }, tex(SUPPORT[id](p))),
+      h('dt', {}, T('facts.mean')), h('dd', { 'data-fact': 'mean', 'data-value': String(mean) }, tex(`${D.texMean} = ${fmt(mean)}`)),
+      h('dt', {}, T('facts.variance')), h('dd', { 'data-fact': 'variance', 'data-value': String(variance) }, tex(`${D.texVariance} = ${fmt(variance)}`)),
+    );
+    mathBox.replaceChildren(
+      h('p', {}, h('b', {}, T(discrete ? 'facts.pmf' : 'facts.pdf'))), h('div', { 'data-fact': 'density' }, tex(D.texDensity, true)),
+      h('p', {}, h('b', {}, T('facts.cdf'))), h('div', { 'data-fact': 'cdf' }, D.texCdf ? tex(D.texCdf, true) : h('p', {}, rich(T('facts.no_closed_form')))),
+    );
+    codeBox.replaceChildren(codeTabs(distSnippets(id, p, discrete ? st.x : [st.a, st.b]), T));
+    root.value = { id, kind: D.kind, params: { ...p }, view: st.view, x: st.x, a: st.a, b: st.b };
+    if (opts.onChange) opts.onChange(root.value);
+    root.dispatchEvent(new Event('input')); // does not bubble
+  }
+
+  const trap = id === 'geometric' || id === 'negbinom' ? h('p', { class: 'sw-trap sw-trap-trials' }, rich(T('traps.trials'))) : null;
+  root.append(
+    h('h3', {}, T(`dist.${id}.name`), ' ', tex(D.notation)),
+    h('p', { class: 'sw-dist-story' }, rich(T(`dist.${id}.story`))),
+    h('div', { class: 'sw-dist-params' }, ...controls),
+    h('div', { class: 'sw-dist-view' }, viewToggle, xInput ? h('label', { class: 'sw-dist-x' }, T('chart.x_label'), ' ', xInput) : null),
+    chartBox, capped, probBox, trap, factsBox,
+    h('details', {}, h('summary', {}, T('card.show_math')), mathBox),
+    h('details', {}, h('summary', {}, T('card.go_deeper')), h('p', {}, rich(T(`dist.${id}.deeper`)))),
+    h('p', {}, h('b', {}, T('card.try_it')), ' ', h('span', { class: 'sw-note' }, `(${T('card.try_it_note')})`)),
+    codeBox,
+  );
+  clampSelection();
+  update();
+  return root;
+}
+
+/** The PMF / CDF strip: one bar vs. a running total, for the discrete distribution in the card. */
+export function pmfCdfStrip(T) {
+  const root = h('div', { class: 'sw-pmf-strip' });
+  const card = (kind) => {
+    const chart = h('div', { class: 'sw-strip-chart' });
+    const line = h('p', { class: 'sw-strip-value' });
+    const el = h('div', { class: 'sw-strip-card', 'data-strip': kind },
+      h('h4', {}, T(`strip.${kind}_title`)),
+      tex(kind === 'pmf' ? 'f(x) = P(X = x)' : String.raw`F(a) = P(X \le a)`, true),
+      h('p', { class: 'sw-strip-tag' }, T(kind === 'pmf' ? 'strip.one_bar' : 'strip.running_total')),
+      chart, line);
+    el.chart = chart; el.line = line;
+    return el;
+  };
+  const pmf = card('pmf'), cdf = card('cdf');
+  root.append(h('div', { class: 'sw-strip-cards' }, pmf, cdf), h('p', { class: 'sw-strip-pdf' }, rich(T('strip.pdf_line'))));
+  root.update = (value) => {
+    if (!value || value.kind !== 'discrete') return;
+    const { id, params, x } = value;
+    const D = DISTRIBUTIONS[id];
+    const { lo, hi } = displayRange(id, params);
+    const top = Math.min(hi, lo + 39);
+    const xs = Array.from({ length: top - lo + 1 }, (_, i) => lo + i);
+    const dens = xs.map((k) => D.density(k, params));
+    const yTop = Math.max(...dens, 1e-9);
+    const mini = (lit) => {
+      const w = 300, hgt = 90, bw = w / xs.length;
+      const svg = s('svg', { viewBox: `0 0 ${w} ${hgt}`, class: 'sw-strip-svg', 'aria-hidden': 'true' });
+      xs.forEach((k, i) => {
+        const bh = (dens[i] / yTop) * (hgt - 6);
+        svg.append(s('rect', { class: 'sw-bar-rect', 'data-x': String(k), 'data-lit': lit(k) ? '' : null, x: i * bw + bw * 0.1, y: hgt - bh, width: Math.max(1, bw * 0.8), height: bh }));
+      });
+      return svg;
+    };
+    pmf.chart.replaceChildren(mini((k) => k === x));
+    cdf.chart.replaceChildren(mini((k) => k <= x));
+    pmf.line.replaceChildren(tex(`f(${x}) = P(X = ${x}) = ${fmt(D.density(x, params))}`));
+    cdf.line.replaceChildren(tex(String.raw`F(${x}) = P(X \le ${x}) = ${fmt(D.cdf(x, params))}`));
+  };
+  return root;
+}

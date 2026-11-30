@@ -1,5 +1,99 @@
 ---
 title: "Unit 3 — Random Variables"
+css: ../components/components.css
 ---
 
-This unit is being built.
+::: {.sw-draft}
+A [random variable]{.hl-def} turns a chance outcome into a number: the number of sixes in ten rolls, the rolls until the first six, the hours until a machine breaks. Its [distribution]{.hl-def} says which numbers are possible and how likely each one is. [Change a parameter and the whole shape moves, along with every probability, the mean, and the spread.]{.hl}
+:::
+
+```{ojs}
+//| echo: false
+// Vendored libraries (assets/vendor-loader.html); shadow the OJS stdlib's CDN-loading versions.
+d3 = window.d3
+```
+
+```{ojs}
+//| echo: false
+// All components in one module (see components/index.js for why this isn't an OJS import).
+SW = import(new URL("../components/index.js", document.baseURI).href)
+```
+
+```{ojs}
+//| echo: false
+T = FileAttachment("03-random-variables-text.yml").text().then((src) => SW.createText(src, window.jsyaml.load))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Exposed for the text-coverage test (tests/unit3.spec.ts).
+window.__swText = T
+```
+
+## One bar or a running total
+
+::: {.sw-draft}
+A discrete distribution can be described two ways. The [PMF]{.hl-def} gives the chance of exactly one value. The [CDF]{.hl-def} adds up the chances of every value up to a point. Both charts follow the distribution you pick below.
+:::
+
+```{ojs}
+//| echo: false
+strip = SW.pmfCdfStrip(T)
+```
+
+## The distributions
+
+::: {.sw-draft}
+Pick a distribution, then drag its sliders. Click a bar to see its probability worked out, or switch to the CDF to see the running total. The dashed line is the [mean]{.hl-def}, the shaded band is one standard deviation either side, and the code below always uses your current numbers.
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+viewof kind = SW.toggleGroup({ids: ["discrete", "continuous"], labels: [T("kinds.discrete"), T("kinds.continuous")], value: "discrete", ariaLabel: T("kinds.label")})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+viewof discreteDist = SW.conceptCard({value: "geometric", tabs: SW.DISCRETE_IDS.map((id) => ({id, label: T(`dist.${id}.name`)}))})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+viewof continuousDist = SW.conceptCard({value: "unif", tabs: SW.CONTINUOUS_IDS.map((id) => ({id, label: T(`dist.${id}.name`)}))})
+```
+
+```{ojs}
+//| echo: false
+// The distributions card: the Discrete | Continuous switch with one card showing at a time.
+distsCard = html`<div class="sw-dists">${viewof kind}${viewof discreteDist}${viewof continuousDist}</div>`
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+distsVisible = {
+  (viewof discreteDist).hidden = kind !== "discrete";
+  (viewof continuousDist).hidden = kind !== "continuous";
+  return kind;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+discretePanel = {
+  const panel = SW.distPanel(discreteDist, T, {onChange: (v) => strip.update(v)});
+  viewof discreteDist.setPanel(panel);
+  return discreteDist;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+continuousPanel = { viewof continuousDist.setPanel(SW.distPanel(continuousDist, T)); return continuousDist; }
+```

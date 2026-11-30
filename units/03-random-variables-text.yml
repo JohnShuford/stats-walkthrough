@@ -1,0 +1,133 @@
+# Unit 3 text: every sentence the interactive pieces show.
+# Edit freely. Marks: [text]{.hl} big idea · [term]{.hl-def} definition · [Trap:]{.hl-trap} common trap · **bold** · `code` · $math$
+# "DRAFT " at the start means not yet approved; delete it once the sentence is yours.
+# {names} in braces are filled in by the page with live numbers. Keep them.
+
+kinds:
+  label: "Kind of random variable"
+  discrete: "Discrete"
+  continuous: "Continuous"
+
+dist:
+  bernoulli:
+    name: "Bernoulli"
+    axis: "x (1 = a six, 0 = not)"
+    story: "DRAFT Roll one die once. X is 1 if it lands on six and 0 if it doesn't."
+    situation: "DRAFT One trial with two outcomes, success or failure."
+    deeper: "DRAFT Every other discrete distribution on this card is built from Bernoulli trials: count the successes in n of them (binomial), or count the trials until the first success (geometric) or the r-th (negative binomial)."
+  binomial:
+    name: "Binomial"
+    axis: "number of sixes"
+    story: "DRAFT Roll a die n times. X is how many sixes you get."
+    situation: "DRAFT Count the successes in a fixed number n of independent trials, each with the same chance p."
+    deeper: "DRAFT The $\\binom{n}{x}$ counts the orders the x successes can come in, the same combinations from Unit 2's counting rules. A binomial is a sum of n independent Bernoulli trials, which is why its mean is $np$."
+  geometric:
+    name: "Geometric"
+    axis: "number of rolls"
+    story: "DRAFT Keep rolling a die until the first six. X is how many rolls it takes."
+    situation: "DRAFT Count the trials until the first success."
+    deeper: "DRAFT The geometric has no memory: if you've already rolled five times without a six, the chance the next roll is your first six is still p. Past failures don't make a success \"due.\""
+  negbinom:
+    name: "Negative Binomial"
+    axis: "number of rolls"
+    story: "DRAFT Keep rolling a die until the r-th six. X is how many rolls it takes."
+    situation: "DRAFT Count the trials until the r-th success."
+    deeper: "DRAFT The last trial has to be the r-th success, so the $\\binom{x-1}{r-1}$ only arranges the earlier r − 1 successes among the first x − 1 trials. With r = 1 it's the geometric."
+  poisson:
+    name: "Poisson"
+    axis: "jackpots in an hour"
+    story: "DRAFT A casino floor pays out jackpots at random, λ per hour on average. X is how many jackpots you see in one hour."
+    situation: "DRAFT Count events that happen at random over a stretch of time or space, at an average rate λ."
+    deeper: "DRAFT A Poisson is what a binomial becomes when n is huge and p is tiny with $np = \\lambda$: many chances, each unlikely. Its mean and variance are both λ."
+  dunif:
+    name: "Discrete Uniform"
+    axis: "die face"
+    story: "DRAFT Roll one die. X is the face that comes up."
+    situation: "DRAFT Every whole number from a to b is equally likely."
+    deeper: "DRAFT This is Unit 2's \"favorable over total\" in distribution form: each of the $b - a + 1$ outcomes gets the same share."
+  unif:
+    name: "Uniform"
+    axis: "where the spinner stops"
+    story: "DRAFT Spin a spinner marked from a to b. X is where it stops."
+    situation: "DRAFT Every value between a and b is equally likely."
+    deeper: "DRAFT Probability is width over total width: $P(c \\le X \\le d) = \\frac{d - c}{b - a}$ for any stretch inside [a, b]."
+  exp:
+    name: "Exponential"
+    axis: "hours until the next jackpot"
+    story: "DRAFT Jackpots arrive at random, λ per hour. X is how long you wait for the next one."
+    situation: "DRAFT The waiting time until the next event when events happen at a steady random rate λ."
+    deeper: "DRAFT The exponential is the Poisson's partner: if jackpots per hour are Poisson(λ), the time between them is Exponential(λ). Like the geometric, it has no memory."
+  chisq:
+    name: "Chi-square"
+    axis: "x"
+    story: "DRAFT Add up k squared random noises, each a standard normal. X is the total."
+    situation: "DRAFT A sum of k squared standard normals; k is the degrees of freedom."
+    deeper: "DRAFT You'll meet chi-square again in hypothesis testing, where it measures how far observed counts land from expected counts. Its mean is k, the number of squared noises added."
+  beta:
+    name: "Beta"
+    axis: "win rate"
+    story: "DRAFT A coin's chance of heads is unknown. X is your belief about that chance, somewhere between 0 and 1."
+    situation: "DRAFT A proportion or probability: any value from 0 to 1, with α and β shaping where it's likely to be."
+    deeper: "DRAFT Beta is how Bayes' theorem handles an unknown chance like the casino coin's: start with Beta(α, β), see h heads and t tails, and your belief becomes Beta(α + h, β + t)."
+  weibull:
+    name: "Weibull"
+    axis: "hours until it breaks"
+    story: "DRAFT X is how many hours a slot machine runs before it breaks down."
+    situation: "DRAFT Lifetimes and time to failure; the shape k says whether failures get more likely with age."
+    deeper: "DRAFT With k < 1, machines that survive the early days tend to last (early failures); k = 1 is the exponential (no memory); k > 1 means wear-out, as old machines break more often."
+
+params:
+  bernoulli: { p: "chance of a six" }
+  binomial: { n: "number of rolls", p: "chance of a six" }
+  geometric: { p: "chance of a six" }
+  negbinom: { r: "sixes needed", p: "chance of a six" }
+  poisson: { lambda: "average per hour" }
+  dunif: { a: "lowest value", b: "highest value" }
+  unif: { a: "lowest value", b: "highest value" }
+  exp: { lambda: "rate per hour" }
+  chisq: { k: "degrees of freedom" }
+  beta: { alpha: "shape α", beta: "shape β" }
+  weibull: { k: "shape", lambda: "scale" }
+
+chart:
+  label: "Distribution chart"
+  view_label: "Chart view"
+  pmf: "PMF"
+  pdf: "PDF"
+  cdf: "CDF"
+  prob_axis: "probability"
+  cdf_axis: "P(X ≤ x)"
+  density_axis: "density"
+  x_label: "x ="
+  bar_label: "x = {x}: {p}"
+  mean: "mean"
+  sd_band: "mean ± 1 standard deviation"
+  capped: "DRAFT The chart stops at x = {x}; the rest of the tail holds probability {p}."
+
+strip:
+  pmf_title: "PMF"
+  cdf_title: "CDF"
+  one_bar: "one bar"
+  running_total: "running total"
+  pdf_line: "DRAFT For a continuous variable the bars become a smooth curve, the [PDF]{.hl-def}, and probability is the area under it."
+
+facts:
+  situation: "Situation"
+  support: "Support"
+  mean: "Mean"
+  variance: "Variance"
+  pmf: "PMF"
+  pdf: "PDF"
+  cdf: "CDF"
+  no_closed_form: "DRAFT No short formula: add up the PMF (or use the R and Python below)."
+
+traps:
+  trials: "DRAFT [Trap:]{.hl-trap} this page counts **trials**, including the success. R's `dgeom` and `dnbinom` and SciPy's `nbinom` count **failures** before it, so shift x by one (or by r)."
+
+card:
+  show_math: "Show the math"
+  go_deeper: "Go deeper"
+  try_it: "Try it yourself"
+  try_it_note: "with the numbers above"
+  copy: "Copy"
+  copied: "Copied"

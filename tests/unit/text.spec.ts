@@ -4,7 +4,7 @@ import yaml from 'js-yaml';
 import { createText } from '../../components/text.js';
 
 const SOURCE = fs.readFileSync('units/01-eda-text.yml', 'utf8');
-const ALLOWED = new Set(['n', 'k', 'start', 'nA', 'nB', 'tables', 'day', 'count', 'tokens', 'value', 'game', 'a', 'b', 'ab', 'rolls', 'coin', 'p']);
+const ALLOWED = new Set(['n', 'k', 'start', 'nA', 'nB', 'tables', 'day', 'count', 'tokens', 'value', 'game', 'a', 'b', 'ab', 'rolls', 'coin', 'p', 'x']);
 
 test('the Unit 1 text file loads and looks keys up', () => {
   const T = createText(SOURCE, yaml.load);
