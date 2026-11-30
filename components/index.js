@@ -20,3 +20,4 @@ export * from './casino-table.js';
 export * from './venn.js';
 export * from './rules.js';
 export * from './coin-pouch.js';
+export * from './special.js';
