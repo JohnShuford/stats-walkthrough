@@ -254,3 +254,93 @@ test.describe('continuous card', () => {
     await expect(panel(page).locator('[data-handle="b"]')).not.toBeFocused();
   });
 });
+
+test.describe('simulation and table', () => {
+  const sim = (page: Page) => panel(page).locator('.sw-sim');
+  test('Simulate 100 twice: 200 draws whose observed bars sum to 1 (discrete uniform)', async ({ page }) => {
+    await open(page);
+    await choose(page, 'dunif');
+    await panel(page).locator('button[data-sim="100"]').click();
+    await panel(page).locator('button[data-sim="100"]').click();
+    await expect(sim(page)).toHaveAttribute('data-count', '200');
+    expect(Math.abs(Number(await sim(page).getAttribute('data-area')) - 1)).toBeLessThan(1e-9);
+    await expect(panel(page).locator('.sw-sim-rect').first()).toBeAttached();
+  });
+
+  test('continuous histogram has area 1 (uniform)', async ({ page }) => {
+    await open(page);
+    await dists(page).locator('button[data-toggle="continuous"]').click();
+    await expect(dists(page).locator('.sw-card:not([hidden]) .sw-dist-panel[data-dist="unif"]')).toBeVisible();
+    await panel(page).locator('button[data-sim="100"]').click();
+    await expect(sim(page)).toHaveAttribute('data-count', '100');
+    expect(Math.abs(Number(await sim(page).getAttribute('data-area')) - 1)).toBeLessThan(1e-9);
+  });
+
+  test('changing distribution clears the simulation', async ({ page }) => {
+    await open(page);
+    await panel(page).locator('button[data-sim="100"]').click();
+    await expect(sim(page)).toHaveAttribute('data-count', '100');
+    await choose(page, 'poisson');
+    await expect(sim(page)).toHaveAttribute('data-count', '0');
+    await expect(panel(page).locator('.sw-sim-rect')).toHaveCount(0);
+  });
+
+  test('changing a parameter or pressing Reset clears it', async ({ page }) => {
+    await open(page);
+    await panel(page).locator('button[data-sim="100"]').click();
+    await setParam(page, 'p', '0.3');
+    await expect(sim(page)).toHaveAttribute('data-count', '0');
+    await panel(page).locator('button[data-sim="100"]').click();
+    await panel(page).locator('button[data-sim-reset]').click();
+    await expect(sim(page)).toHaveAttribute('data-count', '0');
+  });
+
+  test('the table lists x, f(x), F(x)', async ({ page }) => {
+    await open(page);
+    await panel(page).locator('details.sw-dist-table summary').click();
+    const row = panel(page).locator('details.sw-dist-table tr[data-x="3"]');
+    await expect(row).toContainText('0.1157');
+    await expect(row).toContainText('0.4213');
+  });
+});
+
+test('every Unit 3 text key is used and none are missing', async ({ page, context }) => {
+  test.setTimeout(90000);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const missing: string[] = [];
+  page.on('pageerror', (e) => { if (e.message.includes('missing text')) missing.push(e.message); });
+  await open(page);
+  const visit = async (ids: string[]) => {
+    for (const id of ids) {
+      await choose(page, id);
+      await panel(page).locator('button[data-toggle="cdf"]').click();
+      await panel(page).locator('button[data-toggle="density"]').click();
+      await panel(page).locator('button[data-sim="100"]').click();
+    }
+  };
+  await visit(['bernoulli', 'binomial', 'geometric', 'negbinom', 'poisson', 'dunif']);
+  await choose(page, 'negbinom');
+  await setParam(page, 'r', '10');
+  await setParam(page, 'p', '0.05');
+  await panel(page).locator('.sw-copy').click();
+  await dists(page).locator('button[data-toggle="continuous"]').click();
+  await visit(['unif', 'exp', 'chisq', 'beta', 'weibull']);
+  await choose(page, 'beta');
+  await setParam(page, 'alpha', '0.5');
+  await choose(page, 'unif');
+  await panel(page).locator('input[data-bound="a"]').fill('4');
+  await panel(page).locator('input[data-bound="b"]').fill('4');
+  await page.waitForTimeout(1500); // the Copy button's label resets to card.copy after 1.2 s
+  const { keys, used } = await page.evaluate(() => ({ keys: (window as any).__swText.keys(), used: (window as any).__swText.used() }));
+  expect(keys.filter((k: string) => !used.includes(k))).toEqual([]);
+  expect(missing).toEqual([]);
+});
+
+test('Unit 3 has no horizontal scroll at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await dists(page).locator('button[data-toggle="continuous"]').click();
+  await expect(dists(page).locator('.sw-card:not([hidden]) .sw-dist-panel[data-dist="unif"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

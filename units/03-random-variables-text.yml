@@ -109,6 +109,17 @@ chart:
   sd_band: "mean ± 1 standard deviation"
   capped: "DRAFT The chart stops at x = {x}; the rest of the tail holds probability {p}."
 
+sim:
+  button: "Simulate 100"
+  reset: "Reset"
+  count: "{count} draws so far (dashed outlines)"
+
+table:
+  summary: "Show the table"
+  pmf: "f(x) = P(X = x)"
+  pdf: "f(x) (density)"
+  cdf: "F(x) = P(X ≤ x)"
+
 strip:
   pmf_title: "PMF"
   cdf_title: "CDF"

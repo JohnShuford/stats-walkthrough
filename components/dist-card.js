@@ -2,9 +2,9 @@
 // The panel owns its parameters, selection, and view, so dragging redraws without an OJS round trip.
 // It never lets an `input` event bubble: it sits inside a concept card, an OJS viewof, and a bubbling
 // input would make OJS rebuild the panel (see the Unit 2 counting-panel fix).
-import { DISTRIBUTIONS, defaultParams, fixParams, displayRange } from './distributions.js';
+import { DISTRIBUTIONS, defaultParams, fixParams, displayRange, sample } from './distributions.js';
 import { distSnippets } from './dist-snippets.js';
-import { distChart, s } from './dist-chart.js';
+import { distChart, simHistogram, s } from './dist-chart.js';
 import { toggleGroup } from './toggle-group.js';
 import { codeTabs } from './code-tabs.js';
 import { tex, rich } from './dom.js';
@@ -101,6 +101,12 @@ export function distPanel(id, T, opts = {}) {
   const factsBox = h('dl', { class: 'sw-dist-facts' });
   const mathBox = h('div');
   const codeBox = h('div');
+  const simBtn = h('button', { type: 'button', 'data-sim': '100' }, T('sim.button'));
+  const resetBtn = h('button', { type: 'button', 'data-sim-reset': '', class: 'sw-reset' }, T('sim.reset'));
+  const simInfo = h('span', { class: 'sw-sim', 'aria-live': 'polite' });
+  simBtn.addEventListener('click', () => { for (let i = 0; i < 100; i++) st.sim.push(sample(id, st.params)); update(); });
+  resetBtn.addEventListener('click', () => { st.sim = []; update(); });
+  const tableBody = h('tbody');
 
   function clampSelection(writeBack = true) {
     if (!discrete) {
@@ -156,6 +162,23 @@ export function distPanel(id, T, opts = {}) {
     if (!discrete) pointBox.replaceChildren(...(st.a === st.b ? [pointTrap] : []));
     capped.hidden = !range.truncated;
     if (range.truncated) capped.textContent = T('chart.capped', { x: range.hi, p: fmt(1 - D.cdf(range.hi, p)) });
+    // Simulation summary: count, and the plotted area (observed proportions or histogram), which is 1
+    // when every draw lands in the display range.
+    const n = st.sim.length;
+    let area = 0;
+    if (n) {
+      if (discrete) area = st.sim.filter((x) => x >= range.lo && x <= range.hi).length / n;
+      else area = simHistogram(st.sim, range.lo, range.hi).reduce((t, b) => t + b.density * (b.x1 - b.x0), 0);
+    }
+    simInfo.dataset.count = String(n);
+    simInfo.dataset.area = String(area);
+    simInfo.textContent = n ? T('sim.count', { count: n }) : '';
+    // Table of x, f(x), F(x).
+    const tx = discrete
+      ? Array.from({ length: range.hi - range.lo + 1 }, (_, i) => range.lo + i)
+      : Array.from({ length: 11 }, (_, i) => range.lo + ((range.hi - range.lo) * i) / 10);
+    tableBody.replaceChildren(...tx.map((x) => h('tr', { 'data-x': String(discrete ? x : fmt(x)) },
+      h('td', {}, fmt(x)), h('td', {}, fmt(D.density(x, p))), h('td', {}, fmt(D.cdf(x, p))))));
     const { v, src } = workedProbability();
     probBox.dataset.value = String(v);
     probBox.replaceChildren(tex(src, true));
@@ -188,8 +211,11 @@ export function distPanel(id, T, opts = {}) {
       xInput ? h('label', { class: 'sw-dist-x' }, T('chart.x_label'), ' ', xInput) : null,
       boundInputs ? h('label', { class: 'sw-dist-x' }, T('chart.a_label'), ' ', boundInputs[0]) : null,
       boundInputs ? h('label', { class: 'sw-dist-x' }, T('chart.b_label'), ' ', boundInputs[1]) : null),
-    chartBox, capped, probBox, discrete ? null : pointBox, trap, factsBox,
+    chartBox, capped, h('div', { class: 'sw-sim-controls' }, simBtn, resetBtn, simInfo), probBox, discrete ? null : pointBox, trap, factsBox,
     h('details', {}, h('summary', {}, T('card.show_math')), mathBox),
+    h('details', { class: 'sw-dist-table' }, h('summary', {}, T('table.summary')),
+      h('div', { class: 'sw-scroll' }, h('table', { class: 'sw-devtable' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'x'), h('th', {}, T(discrete ? 'table.pmf' : 'table.pdf')), h('th', {}, T('table.cdf')))), tableBody))),
     h('details', {}, h('summary', {}, T('card.go_deeper')), h('p', {}, rich(T(`dist.${id}.deeper`)))),
     h('p', {}, h('b', {}, T('card.try_it')), ' ', h('span', { class: 'sw-note' }, `(${T('card.try_it_note')})`)),
     codeBox,

@@ -203,3 +203,9 @@ dialog.sw-dialog form button { border: 1.5px solid var(--sw-accent); color: var(
 .sw-handle text { font-size: 12px; font-weight: 700; fill: var(--sw-ink); }
 .sw-handle:focus { outline: none; }
 .sw-handle:focus circle { fill: var(--sw-hl-idea); stroke-width: 3; }
+.sw-sim-controls { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .5rem 0; }
+.sw-sim-controls button { color: var(--sw-accent); border: 1.5px solid var(--sw-accent); background: var(--sw-card); border-radius: 6px; padding: .3rem .8rem; font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.sw-sim-controls button.sw-reset { color: var(--sw-pencil); border-color: var(--sw-rule); font-weight: 500; }
+.sw-sim-controls button:focus-visible { outline: 3px solid var(--sw-hl-idea); outline-offset: 2px; }
+.sw-sim { font-size: .85rem; color: var(--sw-pencil); }
+.sw-dist-table .sw-scroll { max-height: 18rem; overflow-y: auto; }
