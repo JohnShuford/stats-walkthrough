@@ -115,7 +115,8 @@ export function countingPanel(id, T) {
   const code = h('div');
   const input = (which, value) => {
     const el = h('input', { type: 'number', min: '0', max: '60', step: '1', 'data-count': which, value: String(value) });
-    el.addEventListener('input', () => { const v = Math.max(0, Math.min(60, Math.floor(Number(el.value) || 0))); which === 'n' ? (n = v) : (k = v); update(); });
+    // stopPropagation: the panel sits inside a concept card (an OJS viewof); a bubbling input would rebuild it.
+    el.addEventListener('input', (e) => { e.stopPropagation(); const v = Math.max(0, Math.min(60, Math.floor(Number(el.value) || 0))); which === 'n' ? (n = v) : (k = v); update(); });
     return h('label', { class: 'sw-count-input' }, T(`rules.count_${which}`), el);
   };
   const general = { multiplication_principle: String.raw`n_1 \times n_2 \times \cdots \times n_k \quad (\text{here } n^k)`, permutations: String.raw`{}_nP_k = \frac{n!}{(n-k)!}`, combinations: String.raw`\binom{n}{k} = \frac{n!}{k!\,(n-k)!}`, replacement: String.raw`\text{with: } n^k \qquad \text{without: } \frac{n!}{(n-k)!}` }[id];

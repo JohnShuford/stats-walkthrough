@@ -212,6 +212,26 @@ test.describe('rules card', () => {
     await expect(panel(page).locator('.sw-count-result')).toContainText('2,652');
   });
 
+  test('typing in a counting input does not rebuild the panel', async ({ page }) => {
+    await open(page);
+    await rules(page).locator('button[data-ruletab="counting"]').click();
+    await ruleTab(page, 'permutations');
+    await expect(panel(page).locator('.sw-count-result')).toContainText('132,600');
+    const input = panel(page).locator('input[data-count="k"]');
+    await input.evaluate((el) => ((el as any).__marker = true));
+    const bubbled = await input.evaluate((el) => new Promise<boolean>((resolve) => {
+      let seen = false;
+      el.closest('.sw-card')!.addEventListener('input', () => (seen = true), { once: true });
+      (el as HTMLInputElement).value = '2';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(() => resolve(seen), 50);
+    }));
+    expect(bubbled).toBe(false);
+    await page.waitForTimeout(300);
+    expect(await panel(page).locator('input[data-count="k"]').evaluate((el) => (el as any).__marker === true)).toBe(true);
+    await expect(panel(page).locator('.sw-count-result')).toContainText('2,652');
+  });
+
   test('rule tabs switch by keyboard', async ({ page }) => {
     await open(page);
     await rules(page).locator('button[data-ruletab="counting"]').focus();
