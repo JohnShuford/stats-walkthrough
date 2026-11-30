@@ -22,3 +22,4 @@ export * from './rules.js';
 export * from './coin-pouch.js';
 export * from './special.js';
 export * from './distributions.js';
+export * from './dist-snippets.js';
